@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX // AC EVO Setup Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090c; --panel:#0e1217; --panel2:#131920; --line:#1f2832; --line2:#2a3542;
+  --txt:#e6edf3; --mut:#8a97a6; --dim:#5a6776;
+  --red:#ff2d3d; --amb:#ffb020; --grn:#2ee59d; --cyan:#27d3ff; --vio:#a78bfa;
+  --hd:'Rajdhani','Segoe UI',sans-serif; --bd:'Inter','Segoe UI',sans-serif; --mono:'JetBrains Mono',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--txt);font:14px/1.45 var(--bd);
+  background-image:radial-gradient(1200px 500px at 70% -10%,rgba(255,45,61,.10),transparent 60%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px);}
+button,input,select,textarea{font:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#26313c;border-radius:8px}
+/* header */
+header{height:62px;display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#0d1116,#090c10);position:sticky;top:0;z-index:20}
+.logo{font:700 24px var(--hd);letter-spacing:2px;white-space:nowrap}
+.logo b{color:var(--red)} .logo small{font:600 11px var(--hd);color:var(--mut);letter-spacing:3px;margin-left:8px}
+.prompt{flex:1;display:flex;align-items:center;background:#0a0e12;border:1px solid var(--line2);border-radius:10px;padding:0 6px 0 12px;max-width:880px}
+.prompt:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,45,61,.15)}
+.prompt span{color:var(--red);font:700 13px var(--mono)}
+.prompt input{flex:1;background:none;border:0;outline:0;padding:11px 10px}
+.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:8px 14px;cursor:pointer;font:600 13px var(--hd);letter-spacing:1px;text-transform:uppercase;transition:.15s}
+.btn:hover{border-color:var(--mut)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{filter:brightness(1.1)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.ver{font:600 11px var(--mono);color:var(--dim);white-space:nowrap}
+.ver i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--grn);margin-right:6px;box-shadow:0 0 8px var(--grn)}
+/* layout */
+.app{display:grid;grid-template-columns:330px 1fr 370px;gap:14px;padding:14px;height:calc(100vh - 62px)}
+.col{overflow:auto;min-height:0}
+.card{background:linear-gradient(180deg,var(--panel),#0b0f13);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.ct{font:700 13px var(--hd);letter-spacing:2.5px;text-transform:uppercase;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.ct::before{content:"";width:3px;height:13px;background:var(--red);border-radius:2px}
+label.l{display:block;font:600 11px var(--hd);letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin:10px 0 5px}
+.inp,select.inp{width:100%;background:#0a0e12;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;outline:0}
+.inp:focus{border-color:var(--cyan)}
+.seg{display:flex;background:#0a0e12;border:1px solid var(--line2);border-radius:8px;padding:3px;gap:3px}
+.seg button{flex:1;background:none;border:0;border-radius:6px;padding:7px 4px;cursor:pointer;font:700 12px var(--hd);letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+.seg button.on{background:var(--red);color:#fff;box-shadow:0 0 14px rgba(255,45,61,.35)}
+.seg.cy button.on{background:var(--cyan);color:#001018;box-shadow:0 0 14px rgba(39,211,255,.3)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.chip{font:700 11px var(--hd);letter-spacing:1px;padding:3px 8px;border-radius:20px;border:1px solid var(--line2);cursor:pointer;color:var(--mut);background:none}
+.chip.on{border-color:var(--amb);color:var(--amb);background:rgba(255,176,32,.08)}
+.carlist{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.car{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:1px solid #151b22;cursor:pointer;font-size:13px}
+.car:hover{background:#121820}.car.on{background:rgba(255,45,61,.12);box-shadow:inset 3px 0 var(--red)}
+.tag{font:700 10px var(--mono);padding:2px 6px;border-radius:4px;background:#18212b;color:var(--mut);white-space:nowrap}
+.auto{color:var(--amb);font-size:11px}
+.autolist{columns:2;column-gap:24px;margin:8px 0;padding-left:20px}.autolist li{break-inside:avoid}
+.tag.GT3{color:#ff6b78}.tag.GT2{color:#ff9f43}.tag.GT4{color:#ffd166}.tag.CUP{color:#2ee59d}.tag.FORMULA{color:#27d3ff}
+.tag.ROAD,.tag.HOTHATCH,.tag.HYPER{color:#a78bfa}.tag.CLASSIC,.tag.CLASSIC_RACE,.tag.CLUB{color:#d4b483}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=range]{width:100%;accent-color:var(--red)}
+.rv{font:700 12px var(--mono);color:var(--amb);float:right}
+/* hero */
+.hero{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;padding:18px;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(120deg,rgba(255,45,61,.16),transparent 45%),linear-gradient(180deg,#10151b,#0b0f13);position:relative;overflow:hidden;margin-bottom:14px}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:260px;height:260px;border:1px solid rgba(255,255,255,.04);border-radius:50%}
+.hero h1{margin:0;font:700 34px/1 var(--hd);letter-spacing:1px}
+.hero .sub{color:var(--mut);margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{font:700 11px var(--hd);letter-spacing:2px;padding:3px 9px;border-radius:5px;text-transform:uppercase}
+.badge.q{background:var(--vio);color:#120a2a}.badge.r{background:var(--grn);color:#00140c}.badge.w{background:var(--cyan);color:#001018}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(96px,1fr));gap:8px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .k{font:600 10px var(--hd);letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+.kpi .v{font:700 22px var(--mono);margin-top:2px}.kpi .s{font-size:11px;color:var(--mut)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:4px 0 8px;z-index:5}
+.tab{background:none;border:1px solid var(--line2);border-radius:7px;padding:6px 11px;cursor:pointer;font:700 12px var(--hd);letter-spacing:1.5px;color:var(--mut);text-transform:uppercase}
+.tab.on{color:#fff;border-color:var(--red);background:rgba(255,45,61,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.sec{background:linear-gradient(180deg,var(--panel),#0b0f13);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sec h3{margin:0;padding:10px 14px;font:700 14px var(--hd);letter-spacing:2.5px;text-transform:uppercase;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;background:#0f141a}
+.sec h3 em{font:600 11px var(--mono);color:var(--dim);font-style:normal;letter-spacing:0}
+.p{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 14px;border-bottom:1px solid #141a21}
+.p:last-child{border-bottom:0}
+.p .n{font-size:13px;color:#c9d3dd}
+.p .val{font:700 16px var(--mono);text-align:right;white-space:nowrap}
+.p .val small{font-size:11px;color:var(--mut);margin-left:3px;font-weight:500}
+.bar{grid-column:1/-1;height:4px;background:#18202a;border-radius:4px;position:relative;margin:3px 0 2px}
+.bar i{position:absolute;top:-3px;width:3px;height:10px;border-radius:2px;background:var(--amb);box-shadow:0 0 8px var(--amb)}
+.bar b{position:absolute;top:0;left:0;height:4px;border-radius:4px;background:linear-gradient(90deg,#2a3440,#3b4856)}
+.p .note{grid-column:1/-1;font-size:11.5px;color:var(--mut)}
+.p .rng{font:500 10px var(--mono);color:var(--dim)}
+.grp{padding:7px 14px;font:700 11px var(--hd);letter-spacing:2px;text-transform:uppercase;color:var(--amb);background:#0c1116;border-bottom:1px solid #141a21;border-top:1px solid var(--line)}
+.sec h3+.grp{border-top:0}
+.p.chg{background:rgba(39,211,255,.05);box-shadow:inset 3px 0 var(--cyan)}
+.p.ai{background:rgba(167,139,250,.07);box-shadow:inset 3px 0 var(--vio)}
+.delta{font:700 10px var(--mono);padding:1px 5px;border-radius:4px;margin-left:6px;background:rgba(39,211,255,.15);color:var(--cyan)}
+.p.ai .delta{background:rgba(167,139,250,.18);color:var(--vio)}
+.p.na .val{color:var(--dim);font-size:13px}
+.gv{grid-column:1/-1;font:600 10.5px var(--mono);color:var(--grn)}.gv.k{color:var(--dim)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.info{padding:9px 14px;border-bottom:1px solid #141a21;font-size:12.5px;color:#c9d3dd}
+.info b{display:block;font:600 11px var(--hd);letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+/* right */
+.brief li{margin:0 0 7px;color:#c9d3dd;font-size:13px}.brief{padding-left:18px;margin:0}
+.fix{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fix button{text-align:left;background:#0a0e12;border:1px solid var(--line2);border-radius:8px;padding:7px 9px;cursor:pointer;font-size:12px;color:#c9d3dd}
+.fix button:hover{border-color:var(--cyan);color:#fff}
+.fix button small{display:block;font:700 9.5px var(--hd);letter-spacing:1.5px;color:var(--dim);text-transform:uppercase}
+.log{font:500 11.5px var(--mono);color:var(--cyan);margin-top:8px;max-height:120px;overflow:auto}
+.aiout{white-space:pre-wrap;font-size:12.5px;background:#0a0e12;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;max-height:300px;overflow:auto;display:none;color:#c9d3dd}
+.garage .g{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;gap:6px}
+.garage .g span{flex:1;cursor:pointer}.garage .g span:hover{color:var(--amb)}
+.disc{font-size:11px;color:var(--dim);line-height:1.5}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--vio);border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--grn);color:var(--grn);padding:9px 16px;border-radius:8px;font:600 13px var(--hd);letter-spacing:1px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media (max-width:1250px){.app{grid-template-columns:300px 1fr;height:auto}.col.right{grid-column:1/-1}.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:800px){.app{grid-template-columns:1fr}.ver{display:none}}
+/* help guide */
+.help{position:fixed;inset:0;background:rgba(3,5,8,.82);backdrop-filter:blur(4px);z-index:60;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
+.help.on{display:flex}
+.hbox{background:linear-gradient(180deg,#10151b,#0b0f13);border:1px solid var(--line2);border-radius:14px;max-width:820px;width:100%;padding:24px 26px;position:relative}
+.hbox h2{margin:0 0 4px;font:700 28px var(--hd);letter-spacing:1px}.hbox h2 b{color:var(--red)}
+.hbox h4{margin:22px 0 8px;font:700 13px var(--hd);letter-spacing:2.5px;text-transform:uppercase;color:var(--amb)}
+.hbox p,.hbox li{color:#c9d3dd;font-size:13.5px}.hbox ol,.hbox ul{padding-left:20px;margin:6px 0}.hbox li{margin:0 0 7px}
+.hbox code{font:600 12px var(--mono);background:#0a0e12;border:1px solid var(--line2);border-radius:5px;padding:1px 6px;color:var(--cyan);word-break:break-all}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.step{background:#0a0e12;border:1px solid var(--line);border-radius:10px;padding:12px}
+.step .no{font:700 26px var(--mono);color:var(--red);line-height:1}.step b{display:block;font:700 14px var(--hd);letter-spacing:1px;margin:6px 0 4px;text-transform:uppercase}
+.step span{font-size:12.5px;color:var(--mut)}
+.hx{position:absolute;top:14px;right:14px}
+details.faq{border-top:1px solid var(--line);padding:9px 0}details.faq summary{cursor:pointer;font-weight:600;color:#e6edf3;font-size:13.5px}
+details.faq p{margin:6px 0 0}
+@media (max-width:700px){.steps{grid-template-columns:1fr}}
+@media print{header,.col.left,.col.right,.tabs{display:none}.app{display:block;height:auto}body{background:#fff;color:#000}.sec,.hero,.kpi{border-color:#999;background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">APEX<b>//</b>EVO<small>SETUP HUB</small></div>
+  <div class="prompt">
+    <span>&gt;_</span>
+    <input id="prompt" placeholder='Try: "Ferrari 296 GT3 at Spa, 60 min race"  or  "M4 GT3 Suzuka quali wet"' autocomplete="off">
+    <button class="btn red sm" id="go">Build setup</button>
+  </div>
+  <button class="btn sm" id="helpBtn">How to use</button>
+  <div class="ver"><i></i>AC EVO EA 0.9 · 0.10 cars preloaded</div>
+</header>
+
+<div class="app">
+  <!-- LEFT -->
+  <div class="col left">
+    <div class="card">
+      <div class="ct">Car</div>
+      <input class="inp" id="carSearch" placeholder="Search cars…">
+      <div class="chips" id="clsChips"></div>
+      <div class="carlist" id="carList"></div>
+      <label class="l">Fuel tank capacity (L) <span class="rv" id="tankDef"></span></label>
+      <input class="inp" id="tankCap" type="number" min="1" max="200">
+    </div>
+    <div class="card">
+      <div class="ct">Track</div>
+      <select class="inp" id="track"></select>
+      <div class="disc" id="trackInfo" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="ct">Session</div>
+      <div class="seg" id="session"><button data-v="quali">Qualifying</button><button data-v="race" class="on">Race</button></div>
+      <div id="raceOpts">
+        <label class="l">Race length</label>
+        <div class="row2">
+          <input class="inp" id="lenVal" type="number" min="1" value="30">
+          <div class="seg cy" id="lenType"><button data-v="min" class="on">Min</button><button data-v="laps">Laps</button></div>
+        </div>
+        <label class="l" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="mandStop"> Mandatory pit stop</label>
+      </div>
+      <div id="qualiOpts" style="display:none">
+        <label class="l">Push laps in the run <span class="rv" id="pushV">2</span></label>
+        <input type="range" id="pushLaps" min="1" max="6" value="2">
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Conditions</div>
+      <div class="seg cy" id="wet"><button data-v="dry" class="on">Dry</button><button data-v="wet">Wet</button></div>
+      <label class="l">Air temp <span class="rv" id="ambV">22°C</span></label>
+      <input type="range" id="amb" min="0" max="45" value="22">
+      <label class="l">Track temp <span class="rv" id="trkV">30°C</span></label>
+      <input type="range" id="trk" min="5" max="60" value="30">
+    </div>
+    <div class="card">
+      <div class="ct">Driver</div>
+      <label class="l">Balance preference</label>
+      <div class="seg" id="style"><button data-v="1" class="on">Stable</button><button data-v="0.5">Neutral</button><button data-v="0">Pointy</button></div>
+      <label class="l">Input</label>
+      <div class="seg cy" id="device"><button data-v="wheel" class="on">Wheel</button><button data-v="pad">Controller</button></div>
+    </div>
+    <div class="card" id="customCard" style="display:none">
+      <div class="ct">Custom / mod car</div>
+      <div class="row2">
+        <div><label class="l">Class</label><select class="inp" id="cuCls"></select></div>
+        <div><label class="l">Drive</label><select class="inp" id="cuDrive"><option>RWD</option><option>FWD</option><option>AWD</option></select></div>
+        <div><label class="l">Engine pos.</label><select class="inp" id="cuEng"><option value="F">Front</option><option value="M">Mid</option><option value="R">Rear</option></select></div>
+        <div><label class="l">Power (hp)</label><input class="inp" id="cuHp" type="number" value="500"></div>
+        <div><label class="l">Weight (kg)</label><input class="inp" id="cuKg" type="number" value="1300"></div>
+        <div><label class="l">Aids / aero</label><select class="inp" id="cuFl"><option value="atws">ABS+TC+aero</option><option value="atw">ABS+TC+wing</option><option value="at">ABS+TC</option><option value="w">wing only</option><option value="">none</option></select></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="col main">
+    <div class="hero">
+      <div>
+        <h1 id="hCar">—</h1>
+        <div class="sub" id="hSub"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn sm" id="copyBtn">Copy sheet</button>
+        <button class="btn sm" id="jsonBtn">Export JSON</button>
+        <button class="btn sm" id="printBtn">Print</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="sheet"></div>
+    <p class="disc" style="margin-top:14px">Sections and ranges follow the AC EVO setup screen: Tyres, Electronics, Fuel &amp; strategy, Suspension, Dampers, Aero. Left and right sides are set the same. Values are engineered baselines worked out from car class, layout, power-to-weight, track character, session and conditions. Set the fuel tank capacity for your car in the Car panel if it differs from the default. Do 3–4 laps, then fine-tune with the Handling Fixer.</p>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col right">
+    <div class="card" style="border-color:rgba(255,45,61,.45)">
+      <div class="ct">AC EVO link · one-click transfer</div>
+      <div id="linkBody"></div>
+    </div>
+    <div class="card">
+      <div class="ct">Race engineer brief</div>
+      <ul class="brief" id="brief"></ul>
+    </div>
+    <div class="card">
+      <div class="ct">Handling fixer</div>
+      <div class="disc" style="margin-bottom:8px">Describe what the car is doing and the setup changes in place (shown in cyan). Clicks stack.</div>
+      <div class="fix" id="fix"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <span class="disc" id="fixCount">No changes applied</span>
+        <button class="btn sm" id="resetFix">Reset</button>
+      </div>
+      <div class="log" id="fixLog"></div>
+    </div>
+    <div class="card">
+      <div class="ct">AI engineer · Claude</div>
+      <div class="disc">Sends the baseline above to Claude (Opus 5.5) for a pro-level review. Claude's changes show in purple. You need an Anthropic API key from console.anthropic.com. The key is stored only in this browser and sent only to api.anthropic.com.</div>
+      <label class="l">API key</label>
+      <input class="inp" id="apiKey" type="password" placeholder="sk-ant-…">
+      <label class="l">Notes for your engineer (optional)</label>
+      <textarea class="inp" id="aiNotes" rows="3" placeholder="e.g. Car snaps on exit of Pouhon, I lock the fronts into the Bus Stop, running a 24-car lobby with mandatory stop…"></textarea>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn red" id="askAI" style="flex:1">Ask Claude to refine</button>
+        <button class="btn" id="clearAI">Clear</button>
+      </div>
+      <div class="aiout" id="aiOut"></div>
+    </div>
+    <div class="card garage">
+      <div class="ct">Garage</div>
+      <div style="display:flex;gap:6px"><input class="inp" id="saveName" placeholder="Setup name"><button class="btn sm" id="saveBtn">Save</button></div>
+      <div id="garage" style="margin-top:6px"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="help" id="help"><div class="hbox">
+  <button class="btn sm hx" id="helpX">Close ✕</button>
+  <h2>APEX<b>//</b>EVO · How to use</h2>
+  <p>Build a setup for any car and track, then send it straight into Assetto Corsa EVO with one click.</p>
+  <div class="steps">
+    <div class="step"><div class="no">1</div><b>Build</b><span>Pick a car, track, session and conditions on the left, or type it in the bar at the top (e.g. <i>"Ferrari 296 GT3 Spa 60 min race"</i>).</span></div>
+    <div class="step"><div class="no">2</div><b>Send</b><span>Click <b style="display:inline;font:inherit;color:#fff">Send to AC EVO</b> on the right. The first time, choose your <code>Car Setups</code> folder and click Allow.</span></div>
+    <div class="step"><div class="no">3</div><b>Drive</b><span>In AC EVO, load <b style="display:inline;font:inherit;color:#fff">that car at that track</b>, open Setup → Load/Save and pick the <code>APEX …</code> setup.</span></div>
+  </div>
+
+  <h4>Before you start</h4>
+  <ul>
+    <li>Use <b>Google Chrome</b> or <b>Microsoft Edge</b> on a Windows PC with AC EVO installed. Firefox and Safari cannot write to folders, so there you use <b>Download .carsetup</b> and copy the file yourself.</li>
+    <li>Your setups folder is <code>C:\Users\&lt;your name&gt;\Saved Games\ACE\Car Setups</code>. In the folder picker, open <b>Saved Games → ACE</b> and pick <b>Car Setups</b> (picking the ACE folder also works).</li>
+    <li><b>⚡ cars</b> work immediately. <b>Every other car</b> needs one save from the game the first time (see <i>Adding any other car</i> below).</li>
+    <li>When you connect, the app creates a folder for every car so everything has a place. It never deletes or overwrites your own setups. It only writes files whose names start with <code>APEX</code>.</li>
+  </ul>
+
+  <h4>⚡ Cars that send automatically</h4>
+  <p>These cars work straight away on any PC: pick the car and track, click <b>Send to AC EVO</b>, done. They're marked ⚡ in the car list.</p>
+  <ul class="autolist" id="autoList"></ul>
+
+  <h4>Adding any other car (one time per car)</h4>
+  <p>Every other car needs one save from the game first, so the app can build setups that match that car's physics. It takes about a minute per car and you only do it once. After that the car works at every track.</p>
+  <ol>
+    <li>Start AC EVO and pick the car you want to add. Any track and any session (Practice is quickest) is fine.</li>
+    <li>In the pits, open <b>Setup</b>.</li>
+    <li>Click <b>Default Setup</b> at the bottom of the screen. This resets everything to the car's stock values.</li>
+    <li>Click <b>Load/Save</b>, choose <b>Save</b> and name it <code>default</code>. Don't change any settings before saving.</li>
+    <li>Back in this app, select the same car and click <b>Rescan</b> in the AC EVO link panel. (If the browser asks, click Allow.)</li>
+    <li>The panel now says <i>Starts from: … / default</i>. Click <b>Send to AC EVO</b>, and from now on that car sends with one click at any track.</li>
+  </ol>
+  <ul>
+    <li>Don't move or rename the car folders in <code>Car Setups</code>. If the game creates its own folder for a car (with a slightly different name), that's fine: the app finds it automatically by the car inside the file.</li>
+    <li>Never copy a setup file from one car into another car's folder. Setup files carry car-specific data, and loading one in the wrong car can crash the game.</li>
+    <li>If you only see a "First time for this car" message, that car still needs steps 1–5.</li>
+  </ul>
+
+  <h4>Finding your setup in the game</h4>
+  <ol>
+    <li>The app names the file after the session, e.g. <code>APEX Race Dry</code> or <code>APEX Quali Wet</code>. Sending again with the same choices replaces it.</li>
+    <li>Setups are stored per <b>car</b> and per <b>track</b>. You only see the setup when you are in the same car at the same track it was sent for. The Send button shows exactly which car and track it will use.</li>
+    <li>If the game was already open on the setup screen, go back and re-open it so the new file shows up.</li>
+  </ol>
+
+  <h4>Tuning the result</h4>
+  <ul>
+    <li>Do 3–4 laps, then use the <b>Handling fixer</b> (e.g. "Understeer on turn-in"). Changes stack and show in cyan. Send again to update the game.</li>
+    <li>Green lines under a setting show the exact value the game will receive when a car uses its own scale (e.g. anti-roll bars in N/m).</li>
+    <li>Optional: the <b>AI engineer</b> refines the setup with Claude. It needs your own Anthropic API key, which stays in your browser.</li>
+    <li>Save setups you like in the <b>Garage</b>. They stay in your browser on this PC.</li>
+  </ul>
+
+  <h4>FAQ</h4>
+  <details class="faq"><summary>The Send button says "First time for this car"</summary>
+    <p>That car isn't one of the ⚡ automatic cars yet. Follow <b>Adding any other car</b> above. It takes one save in the game, and then it works with one click at every track.</p></details>
+  <details class="faq"><summary>The game crashed when I loaded a setup</summary>
+    <p>This happens if a setup file was made from a different car. Delete that <code>APEX …</code> file from the car's folder, make sure the car has its own <code>default</code> save (see above), click Rescan and send again.</p></details>
+  <details class="faq"><summary>I sent a setup but it doesn't appear in the game</summary>
+    <p>Check that you are in the same car <i>and</i> track shown on the Send button, then re-open the setup screen. The panel under the button shows the exact folder the file was written to.</p></details>
+  <details class="faq"><summary>Caster or bumpstop range don't match the sheet</summary>
+    <p>Those two are not transferred yet. They keep the value from the starting file. Set them by hand in the game if you want them changed.</p></details>
+  <details class="faq"><summary>It asks for permission again</summary>
+    <p>Browsers ask again after a restart for safety. Click <b>Send</b> or <b>Rescan</b> and choose Allow. You don't need to pick the folder again.</p></details>
+  <details class="faq"><summary>Is my data shared with anyone?</summary>
+    <p>No. The app runs entirely in your browser. Your folder access, garage, settings and API key stay on your PC. Nothing is uploaded, except the request you send to Claude when you use the AI engineer.</p></details>
+  <details class="faq"><summary>A game update broke something</summary>
+    <p>AC EVO is in Early Access and the setup format can change. If setups stop loading after a patch, tell the person who shared this app.</p></details>
+  <div style="text-align:right;margin-top:16px"><button class="btn red" id="helpGo">Got it, let's build</button></div>
+</div></div>
+
+<!-- ===================== ENGINE (DOM-free) ===================== -->
+<script id="engine">
+/* ---------- CLASS DEFINITIONS ----------
+   Every car uses the AC EVO setup-screen ranges in RANGE below. These per-class values only steer where
+   inside those ranges the baseline lands: hot = target hot psi, build = cold-to-hot psi rise,
+   camF/camR/cas/bias = baseline values, spr = wheel-rate position (0 = softest, 1 = stiffest), tank = default litres. */
+const CLS = {
+  GT3:{name:'GT3',tyre:'Racing slick',hot:26.8,build:3.4,grip:1.00,camF:-3.5,camR:-2.8,cas:6.5,bias:56.0,spr:0.32,tank:120,race:true},
+  GT2:{name:'GT2',tyre:'Racing slick',hot:27.0,build:3.4,grip:1.03,camF:-3.4,camR:-2.7,cas:6.5,bias:55.5,spr:0.38,tank:110,race:true},
+  GT4:{name:'GT4',tyre:'Racing slick',hot:27.3,build:3.0,grip:1.07,camF:-3.1,camR:-2.5,cas:6.0,bias:57.5,spr:0.18,tank:100,race:true},
+  CUP:{name:'One-make Cup',tyre:'Racing slick',hot:27.2,build:3.2,grip:1.04,camF:-3.4,camR:-2.6,cas:6.0,bias:57.0,spr:0.25,tank:100,race:true},
+  CLASSIC_RACE:{name:'Classic racer',tyre:'Racing slick',hot:27.0,build:3.0,grip:1.10,camF:-3.0,camR:-2.3,cas:5.0,bias:58.0,spr:0.12,tank:120,race:true},
+  FORMULA:{name:'Formula',tyre:'F1 slick',hot:23.5,build:3.0,grip:0.86,camF:-3.3,camR:-2.0,cas:5.5,bias:56.5,spr:0.60,tank:110,race:true},
+  ROAD:{name:'Road performance',tyre:'Road / semi-slick',hot:32.0,build:3.6,grip:1.10,camF:-2.6,camR:-2.0,cas:5.0,bias:63.0,spr:0.05,tank:65,race:false},
+  HYPER:{name:'Road hypercar',tyre:'Road / semi-slick',hot:31.5,build:3.6,grip:1.06,camF:-2.7,camR:-2.1,cas:5.5,bias:61.0,spr:0.10,tank:85,race:false},
+  HOTHATCH:{name:'Hot hatch / FWD',tyre:'Road / semi-slick',hot:32.0,build:3.8,grip:1.12,camF:-2.7,camR:-2.0,cas:5.0,bias:64.5,spr:0.03,tank:55,race:false},
+  CLASSIC:{name:'Classic road',tyre:'Classic road',hot:30.5,build:3.2,grip:1.18,camF:-2.5,camR:-2.0,cas:4.0,bias:63.0,spr:0.02,tank:60,race:false},
+  CLUB:{name:'Club racer',tyre:'Track tyre',hot:24.0,build:3.0,grip:1.12,camF:-2.6,camR:-2.0,cas:5.0,bias:60.0,spr:0.03,tank:36,race:true},
+};
+
+/* ---------- AC EVO SETUP-SCREEN RANGES (min, max, step) ---------- */
+const RANGE = {
+  pres:[20,35,0.1], toeF:[-0.2,0.2,0.01], toeR:[-0.2,0.2,0.01], camF:[-4,-2.5,0.1], camR:[-3.5,-2,0.1], cas:[1,7,0.1],
+  tc1:[0,12,1], tc2:[0,11,1], abs:[0,11,1], map:[1,3,1], tele:[0,99,1],
+  arb:[1,7,1], bias:[48,65,0.1], steer:[11,18,1],
+  spr:[150000,400000,10000], bsk:[500,5000,100], bsrF:[1,16,1], bsrR:[1,6,1], pre:[0,300,5],
+  damp:[1,12,1], rh:[50,85,1], wing:[5,12,1],
+};
+
+/* ---------- CARS ----------  [id, name, class, drive, engine pos, hp, kg, flags, extras]
+   flags: a=ABS fitted, t=TC fitted, w=adjustable rear wing, s=adjustable splitter/front wing, e=electric, n=new in 0.10 */
+const CAR_ROWS = [
+ ['bmw_m4_gt3','BMW M4 GT3 Evo','GT3','RWD','F',590,1300,'atws',{tank:117}],
+ ['fer_296_gt3','Ferrari 296 GT3','GT3','RWD','M',600,1250,'atws'],
+ ['ford_mustang_gt3','Ford Mustang GT3','GT3','RWD','F',600,1310,'atws'],
+ ['audi_r8_gt3','Audi R8 LMS GT3 Evo II','GT3','RWD','M',585,1235,'atws'],
+ ['por_992_gt3r_rs','Porsche 911 GT3 R Rennsport','GT3','RWD','R',620,1240,'atws'],
+ ['mas_gt2','Maserati GT2','GT2','RWD','M',640,1400,'atws'],
+ ['amg_gt2','Mercedes-AMG GT2','GT2','RWD','F',700,1450,'atws'],
+ ['audi_r8_gt2','Audi R8 LMS GT2','GT2','RWD','M',640,1350,'atws'],
+ ['por_gt2rs_cs','Porsche 911 GT2 RS Clubsport Evo','GT2','RWD','R',700,1390,'atws'],
+ ['por_935','Porsche 935 (2019)','GT2','RWD','R',700,1380,'atws'],
+ ['por_718_gt4cs','Porsche 718 Cayman GT4 Clubsport','GT4','RWD','M',425,1320,'atw'],
+ ['audi_r8_gt4','Audi R8 LMS GT4 Evo','GT4','RWD','M',495,1460,'atw'],
+ ['por_992_cup','Porsche 911 GT3 Cup (992)','CUP','RWD','R',510,1260,'w',{tank:80}],
+ ['fer_488_chal','Ferrari 488 Challenge Evo','CUP','RWD','M',670,1300,'atw',{tank:90}],
+ ['lam_st_evo2','Lamborghini Huracán Super Trofeo Evo 2','CUP','RWD','M',620,1270,'atw',{tank:120}],
+ ['bmw_m2cs_r','BMW M2 CS Racing','CUP','RWD','F',365,1450,'atw',{tank:60}],
+ ['lot_exige_cup','Lotus Exige V6 Cup','CUP','RWD','M',350,1110,'atw',{tank:50}],
+ ['mx5_cup','Mazda MX-5 Cup (ND)','CUP','RWD','F',181,1100,'a',{tank:45}],
+ ['fer_f40lm','Ferrari F40 LM','CLASSIC_RACE','RWD','M',720,1050,'w'],
+ ['fer_f2004','Ferrari F2004','FORMULA','RWD','M',900,605,'tws',{tank:120,fkm:0.95}],
+ ['fer_sf25','Ferrari SF-25','FORMULA','RWD','M',1000,800,'ws',{tank:145,fkm:0.45}],
+ ['por_992_gt3rs','Porsche 911 GT3 RS (992)','ROAD','RWD','R',525,1450,'atw'],
+ ['lam_sto','Lamborghini Huracán STO','ROAD','RWD','M',640,1339,'atw'],
+ ['alfa_gtam','Alfa Romeo Giulia GTAm','ROAD','RWD','F',540,1580,'atw'],
+ ['dal_stradale','Dallara Stradale','ROAD','RWD','M',400,855,'atw'],
+ ['por_718_gt4rs','Porsche 718 Cayman GT4 RS','ROAD','RWD','M',500,1415,'atw'],
+ ['bmw_m4_csl','BMW M4 CSL (G82)','ROAD','RWD','F',550,1625,'at'],
+ ['bmw_m8','BMW M8 Competition','ROAD','AWD','F',625,1885,'at'],
+ ['fer_296_gtb','Ferrari 296 GTB','ROAD','RWD','M',830,1470,'at'],
+ ['lot_emira','Lotus Emira V6 First Edition','ROAD','RWD','M',400,1405,'at'],
+ ['alp_a110s','Alpine A110 S','ROAD','RWD','M',300,1109,'at'],
+ ['audi_rs3','Audi RS3 Sportback (8Y)','ROAD','AWD','F',400,1570,'at'],
+ ['audi_rs6','Audi RS6 Avant (C8)','ROAD','AWD','F',600,2075,'at',{tank:73}],
+ ['audi_r8_v10','Audi R8 V10 performance quattro','ROAD','AWD','M',620,1595,'at',{tank:73}],
+ ['chev_zl1','Chevrolet Camaro ZL1','ROAD','RWD','F',650,1790,'at'],
+ ['bmw_m3_e46','BMW M3 CSL (E46)','ROAD','RWD','F',360,1385,'at'],
+ ['honda_s2000','Honda S2000','ROAD','RWD','F',240,1250,'a',{tank:50}],
+ ['toy_gr86','Toyota GR86','ROAD','RWD','F',235,1275,'at',{tank:50}],
+ ['fer_sp3','Ferrari Daytona SP3','HYPER','RWD','M',840,1485,'at'],
+ ['abarth_695','Abarth 695 Biposto','HOTHATCH','FWD','F',190,997,'a',{tank:35}],
+ ['alfa_junior','Alfa Romeo Junior Veloce','HOTHATCH','FWD','F',280,1590,'at',{ev:true}],
+ ['alp_a290','Alpine A290_β concept','HOTHATCH','FWD','F',220,1479,'ate'],
+ ['hyu_i30n','Hyundai i30 N Performance','HOTHATCH','FWD','F',280,1429,'at'],
+ ['mini_jcw','Mini Cooper S Mk6','HOTHATCH','FWD','F',204,1300,'at',{tank:44}],
+ ['vw_gti_cs','Volkswagen Golf GTI Mk8 Clubsport','HOTHATCH','FWD','F',300,1460,'at'],
+ ['alfa_75','Alfa Romeo 75 Turbo Evoluzione','CLASSIC','RWD','F',155,1240,''],
+ ['alfa_gta','Alfa Romeo Giulia Sprint GTA','CLASSIC','RWD','F',115,745,'',{tank:45}],
+ ['bmw_e30','BMW M3 Sport Evolution (E30)','CLASSIC','RWD','F',238,1200,''],
+ ['merc_190','Mercedes-Benz 190E 2.5-16 Evo II','CLASSIC','RWD','F',235,1340,'aw'],
+ ['ford_escort','Ford Escort RS Cosworth','CLASSIC','AWD','F',227,1275,'a'],
+ ['lancia_delta','Lancia Delta HF Integrale Evo 2','CLASSIC','AWD','F',215,1340,'a'],
+ ['peu_205','Peugeot 205 T16','CLASSIC','AWD','M',200,1145,''],
+ ['ren_5gt','Renault 5 GT Turbo','CLASSIC','FWD','F',120,850,'',{tank:43}],
+ ['honda_nsxr','Honda NSX-R (NA1)','CLASSIC','RWD','M',280,1230,'a'],
+ ['toy_supra','Toyota Supra RZ (A80)','CLASSIC','RWD','F',330,1510,'at'],
+ ['mazda_rx7','Mazda RX-7 FD Spirit R (Type A)','CLASSIC','RWD','F',280,1270,'a'],
+ ['mx5_na','Mazda MX-5 (NA)','CLASSIC','RWD','F',116,960,'',{tank:45}],
+ ['por_964','Porsche 911 Turbo 3.6 (964)','CLASSIC','RWD','R',360,1470,'a'],
+ ['fer_gto','Ferrari GTO (288)','CLASSIC','RWD','M',400,1160,''],
+ ['lam_countach','Lamborghini Countach','CLASSIC','RWD','M',455,1490,''],
+ ['dat_240z','Datsun 240Z (S30)','CLASSIC','RWD','F',151,1045,''],
+ ['cat_academy','Caterham Seven Academy','CLUB','RWD','F',125,545,''],
+ ['amg_a45s','Mercedes-AMG A 45 S (0.10)','ROAD','AWD','F',421,1635,'atn'],
+ ['fer_purosangue','Ferrari Purosangue (0.10)','HYPER','AWD','F',725,2033,'atn',{tank:100}],
+ ['morgan_s3','Morgan Super 3 (0.10)','CLASSIC','RWD','F',118,635,'n',{tank:30}],
+ ['amg_g63','Mercedes-AMG G 63 (0.10)','ROAD','AWD','F',585,2560,'atn',{tank:100}],
+ ['custom','Custom / mod car (SDK)','GT3','RWD','F',500,1300,'atws'],
+];
+const CARS = CAR_ROWS.map(([id,name,cls,drive,eng,hp,kg,fl,ex])=>Object.assign({id,name,cls,drive,eng,hp,kg,
+  abs:fl.includes('a'),tc:fl.includes('t'),wing:fl.includes('w'),split:fl.includes('s'),ev:fl.includes('e')||!!(ex&&ex.ev),isNew:fl.includes('n')},ex||{}));
+
+/* ---------- TRACKS ----------
+   df=downforce demand, spd=top-speed emphasis, brk=braking severity, kerb=kerb aggression, bump=surface bumpiness, wear=tyre stress (all 0..1)
+   len km, gt3 = reference GT3 dry lap in seconds */
+const TRACKS = [
+ {id:'spa',name:'Circuit de Spa-Francorchamps',len:7.004,df:.50,spd:.80,brk:.60,kerb:.40,bump:.30,wear:.60,gt3:138,straight:'Kemmel Straight',key:'Eau Rouge/Raidillon flat, Pouhon, Bus Stop chicane'},
+ {id:'monza',name:'Monza',len:5.793,df:.15,spd:1.0,brk:.90,kerb:.80,bump:.30,wear:.40,gt3:107,straight:'main straight into T1',key:'heavy braking chicanes, Lesmo, Parabolica'},
+ {id:'suzuka',name:'Suzuka Circuit',len:5.807,df:.80,spd:.50,brk:.50,kerb:.50,bump:.30,wear:.80,gt3:119,straight:'main straight',key:'Esses rhythm, Degner, 130R, Casio chicane'},
+ {id:'bathurst',name:'Mount Panorama (Bathurst)',len:6.213,df:.60,spd:.85,brk:.80,kerb:.60,bump:.70,wear:.60,gt3:121,straight:'Conrod Straight',key:'the Mountain (tight, walls), the Chase, Murray\'s'},
+ {id:'nordschleife',name:'Nürburgring Nordschleife (Touristenfahrten)',len:20.832,df:.55,spd:.70,brk:.50,kerb:.50,bump:1.0,wear:.60,gt3:425,straight:'Döttinger Höhe',key:'jumps, compressions, Flugplatz, Fuchsröhre, Karussell'},
+ {id:'nurgp',name:'Nürburgring GP',len:5.137,df:.65,spd:.50,brk:.60,kerb:.40,bump:.30,wear:.50,gt3:113,straight:'start/finish straight',key:'T1 hairpin, Mercedes Arena, NGK chicane'},
+ {id:'imola',name:'Imola',len:4.909,df:.60,spd:.60,brk:.80,kerb:.90,bump:.40,wear:.50,gt3:101,straight:'Tamburello run',key:'big kerbs at Variante Alta and Acque Minerali, Rivazza braking'},
+ {id:'cota',name:'Circuit of the Americas',len:5.513,df:.70,spd:.60,brk:.70,kerb:.60,bump:.60,wear:.70,gt3:126,straight:'back straight (T11–T12)',key:'uphill T1, high-speed Esses, T12 heavy stop'},
+ {id:'fuji',name:'Fuji Speedway',len:4.563,df:.50,spd:.80,brk:.70,kerb:.30,bump:.20,wear:.50,gt3:98,straight:'1.5 km main straight',key:'T1 big stop, slow final sector'},
+ {id:'rbr',name:'Red Bull Ring',len:4.318,df:.45,spd:.70,brk:.80,kerb:.70,bump:.30,wear:.45,gt3:89,straight:'uphill T1–T3 run',key:'stop-and-go T3/T4, fast Rindt and final corners'},
+ {id:'brands',name:'Brands Hatch GP',len:3.908,df:.60,spd:.40,brk:.50,kerb:.50,bump:.60,wear:.50,gt3:84,straight:'Pilgrim\'s Drop',key:'Paddock Hill bend, Hawthorns, Westfield, Dingle Dell'},
+ {id:'donington',name:'Donington Park',len:4.020,df:.50,spd:.50,brk:.60,kerb:.40,bump:.40,wear:.40,gt3:87,straight:'Starkey\'s Straight',key:'Craner Curves, Melbourne hairpin'},
+ {id:'oulton',name:'Oulton Park',len:4.307,df:.60,spd:.40,brk:.60,kerb:.50,bump:.80,wear:.50,gt3:95,straight:'Hislop\'s / Lakeside',key:'crests, Druids, Knickerbrook, Hilltop'},
+ {id:'laguna',name:'Laguna Seca',len:3.602,df:.70,spd:.30,brk:.60,kerb:.60,bump:.40,wear:.50,gt3:82,straight:'front straight',key:'the Corkscrew, Andretti hairpin, Rainey Curve'},
+ {id:'atlanta',name:'Road Atlanta',len:4.088,df:.60,spd:.60,brk:.50,kerb:.60,bump:.50,wear:.50,gt3:82,straight:'back straight',key:'Esses, T10a/b chicane, blind T12 drop'},
+ {id:'paulricard',name:'Circuit Paul Ricard',len:5.842,df:.55,spd:.75,brk:.60,kerb:.40,bump:.20,wear:.50,gt3:114,straight:'Mistral Straight',key:'Mistral chicane, Signes flat-out, Beausset double right'},
+ {id:'sebring',name:'Sebring International Raceway',len:6.019,df:.60,spd:.50,brk:.70,kerb:.70,bump:1.0,wear:.70,gt3:122,straight:'Ulmann Straight',key:'concrete bumps at T17, Hairpin, T1 bumps'},
+];
+
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+function rnd(v,step){const d=step<1?((String(step).split('.')[1]||'').length):0;return +(Math.round(v/step)*step).toFixed(d);}
+function fmtTime(s){if(!isFinite(s))return'—';const m=Math.floor(s/60);const r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1);}
+
+function lapTime(car,k,track,wet){
+  const pw=car.hp/car.kg, ref=590/1300;
+  let f=k.grip*(1+0.12*Math.log(ref/pw));
+  if(wet) f*=1.12;
+  return track.gt3*f;
+}
+
+/* ---------- PROBLEM -> FIX TABLE (deltas in the param's own mode: pos 0..1 or value units) ---------- */
+const FIXES = [
+ {id:'entryU',ph:'Entry',t:'Understeer on turn-in',d:{bias:-0.5,arbF:-0.15,srR:-0.08,toeF:-0.02}},
+ {id:'midU',ph:'Mid-corner',t:'Understeer at apex',d:{arbF:-0.15,arbR:0.1,camF:-0.2,wing:-0.07}},
+ {id:'exitU',ph:'Exit',t:'Understeer on throttle',d:{pre:-0.06,sbF:-0.08,arbR:0.08,sprR:0.04}},
+ {id:'entryO',ph:'Entry',t:'Oversteer on turn-in',d:{bias:0.5,arbR:-0.12,toeR:0.03,pre:0.05}},
+ {id:'midO',ph:'Mid-corner',t:'Oversteer at apex',d:{arbR:-0.15,arbF:0.08,wing:0.1,sprR:-0.04}},
+ {id:'exitO',ph:'Exit',t:'Snap/power oversteer',d:{sbR:-0.09,tc1:0.09,wing:0.08,pre:-0.05}},
+ {id:'lockF',ph:'Braking',t:'Locking the fronts',d:{bias:-0.8,abs:0.1}},
+ {id:'lockR',ph:'Braking',t:'Unstable / rear locks',d:{bias:0.8,abs:0.1,pre:0.05}},
+ {id:'hot',ph:'Tyres',t:'Tyres overheating',d:{pF:-0.4,pR:-0.4,camF:0.2,camR:0.15}},
+ {id:'cold',ph:'Tyres',t:'Tyres too cold',d:{pF:0.4,pR:0.4,camF:-0.15}},
+ {id:'bottom',ph:'Platform',t:'Bottoming / kerbs kick',d:{rhF:0.09,rhR:3,bsrF:0.12,bsrR:0.15,bskF:-0.1,bskR:-0.1}},
+ {id:'speed',ph:'Straights',t:'Too slow on straights',d:{wing:-0.15}},
+ {id:'lazy',ph:'Transitions',t:'Lazy direction changes',d:{arbF:0.1,arbR:0.1,steer:-1}},
+ {id:'spin',ph:'Traction',t:'Wheelspin out of slow turns',d:{tc1:0.1,pre:0.05,sbR:-0.06}},
+];
+
+/* ---------- GENERATOR ---------- */
+function generate(inp){
+  const car=inp.car, k=CLS[car.cls], t=inp.track, R=RANGE;
+  const q=inp.session==='quali', race=!q, wet=!!inp.wet, pad=inp.device==='pad';
+  let s=+inp.style; if(pad) s=Math.min(1,s+0.3);
+  const pw=car.hp/car.kg, FWD=car.drive==='FWD', RWD=car.drive==='RWD', AWD=car.drive==='AWD';
+  const rough=Math.max(t.bump,t.kerb*0.85);
+  const mods=inp.mods||{}, ai=inp.ai||{};
+  const lap=lapTime(car,k,t,wet);
+  const raceSec = inp.lenType==='laps'? inp.lenVal*lap : inp.lenVal*60;
+  const long = race && raceSec>=45*60;
+  const sections={tyres:[],electronics:[],strategy:[],suspension:[],dampers:[],aero:[]};
+
+  function P(sec,key,label,unit,rg,mode,raw,note,o={}){
+    const [min,max,step]=rg;
+    let base = mode==='pos'? min+clamp(raw)*(max-min) : clamp(raw,min,max);
+    base=rnd(base,step);
+    let v=base, src='';
+    if(mods[key]){ v = mode==='pos'? min+clamp(raw+mods[key])*(max-min) : clamp(raw+mods[key],min,max); v=rnd(v,step); if(v!==base) src='fix'; }
+    if(ai[key]!=null && isFinite(ai[key])){ v=rnd(clamp(+ai[key],min,max),step); src='ai'; }
+    sections[sec].push({key,label,group:curG,unit,min,max,step,val:v,base,src,note,dec:o.dec,fmt:o.fmt});
+    return v;
+  }
+  let curG='';
+  const G=(sec,label)=>{curG=label;sections[sec].push({grp:true,label});};
+  const NA=(sec,label,txt)=>sections[sec].push({na:true,label,txt});
+  const TXT=(sec,key,label,txt,note)=>sections[sec].push({txt:true,key,label,val:txt,note});
+  const INFO=(sec,label,txt)=>sections[sec].push({info:true,label,txt});
+
+  /* ================= 1. TYRES ================= */
+  const sev=0.85+0.3*(t.df*0.5+t.brk*0.5);
+  const tempF=1+(inp.trackTemp-30)*0.012;
+  let bF=k.build*sev*tempF, bR=bF;
+  if(RWD) bR+=0.2; if(FWD) bF+=0.35; if(car.eng==='R') bR+=0.15; if(car.eng==='F'&&!FWD) bF+=0.1;
+  if(wet){bF*=0.55;bR*=0.55;}
+  const hot=k.hot+(wet?1.0:0);
+  const runF = q?0.85:1.0, longAdj=long?0.15:0;
+  let camF=k.camF+(t.df-0.5)*-0.5+(t.spd-0.5)*0.3+(q?-0.1:0)+(long?0.2:0)+(wet?0.5:0)+(FWD?-0.2:0);
+  let camR=k.camR+(t.df-0.5)*-0.4+(q?-0.1:0)+(long?0.15:0)+(wet?0.4:0);
+
+  G('tyres','Front left + Front right');
+  P('tyres','pF','Pressure (cold)','psi',R.pres,'val',hot-bF*runF-longAdj,
+    `Targets ${hot.toFixed(1)} psi hot. Expect about +${(bF*runF).toFixed(1)} psi build-up at ${inp.trackTemp}°C track temp.`,{dec:1});
+  P('tyres','toeF','Toe','°',R.toeF,'val',-0.06+s*0.04-(FWD?0.04:0)+(wet?0.02:0),'Negative is toe-out. A little toe-out sharpens turn-in; closer to 0 is calmer and faster on straights.',{dec:2});
+  P('tyres','camF','Camber','°',R.camF,'val',camF,
+    t.df>0.65?'High lateral load track, so more negative camber for mid-corner grip.':t.spd>0.8?'Less camber for braking stability on long straights.':'Balanced for this track\'s mix of braking and cornering.',{dec:1});
+  P('tyres','cas','Caster','°',R.cas,'val',k.cas+(t.bump>0.75?-0.5:0)+(pad?-1:0)+(t.spd<0.45?0.3:0),'More caster adds camber as you steer and builds FFB weight. Lower it if the steering feels too heavy.',{dec:1});
+  G('tyres','Rear left + Rear right');
+  P('tyres','pR','Pressure (cold)','psi',R.pres,'val',hot-bR*runF-longAdj,
+    `Targets ${hot.toFixed(1)} psi hot.${RWD?' Rears run hotter on RWD cars, so they start lower.':''}`,{dec:1});
+  P('tyres','toeR','Toe','°',R.toeR,'val',0.08+s*0.06+(wet?0.03:0)-(t.spd>0.85?0.03:0)-(FWD?0.06:0),
+    FWD?'Little rear toe-in so the FWD car still rotates.':'Positive is toe-in. It keeps the rear planted on entry and under power.',{dec:2});
+  P('tyres','camR','Camber','°',R.camR,'val',camR, long?'Eased slightly to protect the rear tyres over the stint.':'Supports rear lateral grip without costing traction.',{dec:1});
+  INFO('tyres','Hot target window', `${(hot-0.5).toFixed(1)}–${(hot+0.5).toFixed(1)} psi hot. After 3 laps, take off or add the difference between the hot reading and ${hot.toFixed(1)} (there are no tyre blankets in AC EVO).`);
+
+  /* ================= 2. ELECTRONICS ================= */
+  const tc1=0.3+(wet?0.3:0)+(race?0.08:0)+s*0.06-(q?0.04:0)+(RWD&&pw>0.42?0.06:0)+(pad?0.15:0);
+  if(car.tc){
+    P('electronics','tc1','TC1','',R.tc1,'pos',tc1,'Traction control level. Lowest level that still stops wheelspin on slow exits. Raise it as the tyres wear.');
+    P('electronics','tc2','TC2','',R.tc2,'pos',tc1-0.08,'How hard TC cuts power. Lower is smoother and faster when you are precise on throttle.');
+  } else { NA('electronics','TC1','Not fitted'); NA('electronics','TC2','Not fitted'); }
+  if(car.abs) P('electronics','abs','ABS','',R.abs,'pos',0.3+(wet?0.25:0)+t.brk*0.08+s*0.05+(pad?0.15:0),'Lower stops shorter if your trail-braking is good. Raise it if you keep locking or over-slowing.');
+  else NA('electronics','ABS','Not fitted');
+  P('electronics','map','Engine map','',R.map,'val',wet?2:1,wet?'Map 2 for smoother power delivery in the wet.':'Map 1 = full power. Use map 2 or 3 only to save fuel.');
+  const lapsForTele = q? inp.pushLaps+2 : (inp.lenType==='laps'? inp.lenVal : Math.floor(raceSec/lap)+1);
+  P('electronics','tele','Telemetry laps','',R.tele,'val',lapsForTele,'Laps of telemetry recorded. Set to cover the whole run so you can review it afterwards.');
+
+  /* ================= 3. FUEL & STRATEGY ================= */
+  const tank = Math.max(1,Math.round(inp.tank||car.tank||k.tank));
+  const fkm = car.fkm || (0.08+car.hp*0.0006)*(k.race?1:0.9);
+  const perLap = fkm*t.len*(wet?0.9:1);
+  let laps, fuel, stops=0, stintTxt='', refuel=0;
+  if(q){
+    laps=inp.pushLaps; fuel=perLap*(inp.pushLaps+1.5)+1;
+  } else {
+    laps = inp.lenType==='laps'? inp.lenVal : Math.floor(raceSec/lap)+1;
+    const total = perLap*(laps+1)+1.5;
+    if(inp.mandStop){
+      const st1=Math.ceil(laps/2); fuel=perLap*(st1+1)+1; refuel=Math.max(0,perLap*(laps-st1)+1);
+      stops=1; stintTxt=`Mandatory stop: pit around lap ${st1}. Add ${refuel.toFixed(1)} L${t.wear>0.6&&raceSec>40*60?' and change tyres':''}.`;
+    } else if(total>tank){
+      stops=Math.ceil(total/tank)-1; fuel=Math.min(tank,total/(stops+1)+1);
+      stintTxt=`Fuel needed is ${total.toFixed(0)} L but the tank holds ${tank} L, so plan ${stops} stop(s) of about ${(total/(stops+1)).toFixed(0)} L each.`;
+    } else { fuel=total; stintTxt='No stop needed. Fuel includes the formation lap and a safety margin of about 1.5 L.'; }
+  }
+  fuel=Math.min(tank,fuel);
+  if(car.ev) NA('strategy','Fuel','Electric car, no fuel');
+  else P('strategy','fuel','Fuel','L',[1,tank,1],'val',Math.ceil(fuel),`Tank holds ${tank} L. Uses about ${perLap.toFixed(2)} L per lap.`);
+  TXT('strategy','compound','Tyre compound',wet?'Wets':'Slicks',wet?'Wet track: wet tyres.':'Dry track: slicks.');
+  const strat={lap,laps,perLap,fuel,tank,stops,refuel,raceSec};
+  INFO('strategy',q?'Run plan':'Race plan', q?`Out lap, then ${inp.pushLaps} push lap(s) and an in lap. Light fuel lowers the car by about ${(fuel<30?3:2)} mm, which the ride heights already allow for.`:`${laps} laps at about ${fmtTime(lap)}. ${stintTxt}`);
+  INFO('strategy','Track focus',`Key sections: ${t.key}.`);
+  if(race && t.wear>0.6 && raceSec>=40*60) INFO('strategy','Tyre life','High-wear track. Protect the fronts in the first stint and use TC1 +1 late in the stint.');
+
+  /* ================= 4. SUSPENSION ================= */
+  let bias=k.bias+(car.eng==='R'?-1.8:car.eng==='M'?-0.6:0)+s*0.6+(t.brk-0.5)*0.8+(wet?-0.6:0)+(q?-0.2:0);
+  let steer=14+(pad?2:0)+(t.spd>0.85?1:0)-(t.spd<0.45?1:0)+(car.cls==='FORMULA'?-2:0)+(k.race?0:1);
+  let sprF=k.spr+(t.df-0.5)*0.15-rough*0.12+(q?0.03:0)-(wet?0.08:0)+(t.spd>0.85?0.04:0);
+  let sprR=sprF-0.02-s*0.03+(FWD?0.08:0)+(car.eng==='R'?0.05:0);
+  const bsrF=0.35+rough*0.4+(wet?0.1:0), bsrR=0.35+rough*0.4+(wet?0.1:0);
+  const bsk=0.5-rough*0.25-(wet?0.1:0);
+
+  G('suspension','Front');
+  P('suspension','arbF','Anti-roll bar','',R.arb,'pos',0.5+s*0.12-t.kerb*0.15-(wet?0.2:0)-(FWD?0.15:0)+(car.eng==='R'?0.12:0),'Stiffer front ARB = more stable, more understeer. Softer gives more front bite.');
+  P('suspension','bias','Brake bias','%',R.bias,'val',bias,
+    car.eng==='R'?'Rear-engined, so more rear braking is available.':'Forward enough to stay stable on the brakes, but still lets the car rotate on trail-braking.',{dec:1});
+  P('suspension','steer','Steer ratio','',R.steer,'val',steer,pad?'Slower ratio for controller input.':'Lower = quicker steering. Tight tracks like a quicker rack; fast tracks a calmer one.');
+  G('suspension','Front left + Front right');
+  P('suspension','sprF','Wheel rate','N/m',R.spr,'pos',sprF, rough>0.7?'Softened for the bumps and kerbs. Mechanical grip beats a stiff platform here.':'Stiff enough to hold the aero platform.',{fmt:'n'});
+  P('suspension','bskF','Bumpstop rate','N',R.bsk,'pos',bsk,'Softer stops keep the car from bouncing over crests and kerbs.');
+  P('suspension','bsrF','Bumpstop range','',R.bsrF,'pos',bsrF,'More range = more travel before the bumpstop. Raise it on bumpy or kerb-heavy tracks.');
+  G('suspension','Rear left + Rear right');
+  P('suspension','sprR','Wheel rate','N/m',R.spr,'pos',sprR, FWD?'Stiffer rear helps a FWD car rotate.':'Slightly softer than the front for traction and stability.',{fmt:'n'});
+  P('suspension','bskR','Bumpstop rate','N',R.bsk,'pos',bsk-0.03,'Slightly softer than the front so the rear stays planted over kerbs.');
+  P('suspension','bsrR','Bumpstop range','',R.bsrR,'pos',bsrR,'More range = more travel before the bumpstop.');
+  G('suspension','Rear');
+  P('suspension','arbR','Anti-roll bar','',R.arb,'pos',0.5-s*0.12-t.kerb*0.15-(wet?0.2:0)+(FWD?0.3:0)-(RWD&&pw>0.45?0.05:0),'Main mid-corner balance tool. Softer rear gives more traction and stability.');
+  P('suspension','pre','Differential preload','Nm',R.pre,'pos',0.3+s*0.08+(FWD?0.1:0)-(wet?0.08:0)-t.kerb*0.05+(AWD?-0.05:0),'Higher is more stable on lift-off and exit but resists rotation in slow corners.');
+
+  /* ================= 5. DAMPERS (clicks, 1 = softest) ================= */
+  const sbF=0.5+t.df*0.1-t.bump*0.2-(wet?0.15:0), sbR=sbF-0.04+(FWD?0.06:0)-s*0.03;
+  G('dampers','Front left + Front right');
+  P('dampers','sbF','Slow bump','',R.damp,'pos',sbF,'Controls weight transfer on turn-in and braking.');
+  P('dampers','srF','Slow rebound','',R.damp,'pos',sbF+0.12,'Higher holds the nose down on corner exit and keeps the front working.');
+  G('dampers','Rear left + Rear right');
+  P('dampers','sbR','Slow bump','',R.damp,'pos',sbR,'Softer gives more traction on exit. Stiffer gives a faster rear response.');
+  P('dampers','srR','Slow rebound','',R.damp,'pos',sbR+0.12,'Lower lets the rear settle on entry. Too high makes the car snap.');
+
+  /* ================= 6. AERO ================= */
+  const aeroCar = k.race && (car.wing||car.split);
+  const rhFpos = aeroCar? 0.12+rough*0.45+(wet?0.12:0)+(race?0.04:0)-(t.spd>0.85?0.05:0) : 0.35+rough*0.4+(wet?0.1:0);
+  const baseRhF = rnd(R.rh[0]+clamp(rhFpos)*(R.rh[1]-R.rh[0]),1);
+  const rake = (aeroCar? 8 + ((1-s)*3+(t.df-0.5)*4) : 3) + (FWD?-3:0);
+  const wingPos=0.22+t.df*0.6-t.spd*0.35+s*0.08+(race?0.04:-0.02)+(wet?0.25:0);
+  G('aero','Rear');
+  P('aero','rhR','Ride height','mm',R.rh,'val',baseRhF+rake,`About ${rake.toFixed(0)} mm of rake. More rake gives more front aero and rotation; less is more stable.`);
+  if(car.wing) P('aero','wing','Rear wing angle','°',R.wing,'pos',wingPos,
+      t.spd>0.9?'Minimum drag for the long straights; you give up some stability in fast corners.':t.df>0.7?'High wing. Lap time here is made in fast corners.':'Medium wing, balanced against top speed.');
+  else NA('aero','Rear wing angle','Fixed on this car');
+  G('aero','Front');
+  P('aero','rhF','Ride height','mm',R.rh,'pos',rhFpos, aeroCar?'Low front for splitter load. Raised for bumps and kerbs.':'Mid range keeps suspension travel for kerbs.');
+
+  /* ---- BRIEF ---- */
+  const brief=[];
+  brief.push(`${t.name}: ${t.df>0.65?'high downforce':t.spd>0.85?'low drag':'medium downforce'}, ${t.brk>0.7?'heavy braking':'moderate braking'}, ${rough>0.7?'bumpy / kerb-heavy':'smooth surface'}.`);
+  brief.push(q?'Qualifying: light fuel, pressures that come in on lap 2, a bit more camber and fewer aids.':'Race: stable platform, pressures that hold the window over the stint and aids slightly up for consistency.');
+  if(s>=0.8) brief.push('Stable bias: slightly stiffer front ARB, more rear toe-in and diff preload, and brake bias moved forward. You can lean on the car lap after lap.');
+  else if(s<=0.2) brief.push('Pointy bias: freer rear on entry with more rake and less preload. Fast, but you need to manage slides.');
+  if(FWD) brief.push('FWD: stiffer rear and softer front so the car rotates; higher diff preload pulls it out of corners.');
+  if(car.eng==='R') brief.push('Rear-engined: brake bias further back and a stiffer front ARB; be patient on throttle at the apex.');
+  if(wet) brief.push('Wet: wets fitted, softer everything, more wing, higher ride height, more TC and ABS, engine map 2.');
+  if(!car.abs) brief.push('No ABS: practise threshold braking.');
+  if(inp.trackTemp>=40) brief.push('Hot track: cold pressures start lower to stay in the hot window.');
+  if(inp.trackTemp<=15) brief.push('Cold track: expect slow warm-up. Weave on the out lap and push from lap 2 or 3.');
+  return {sections,strat,brief,lap,hot,k};
+}
+
+/* ---------- AC EVO .carsetup CODEC (protobuf) ----------
+   Field map, worked out from saved setups and matching in-game screenshots (v0.9.1):
+   1 general  {1: packed f32 [ARB front N/m, ARB rear N/m], 2: steer ratio, 3:{1: brake bias %, 2: brake power %}, 4:{1: diff power, 2: diff coast, 3: diff preload Nm}}
+   2 x4 spring per wheel FL,FR,RL,RR {1: wheel rate N/m, 2:{1: bumpstop gap m, 2: bumpstop rate N}, 3:{1:?, 2:?}}
+   3 x4 damper per wheel {1: slow bump, 2: fast-bump threshold, 3: slow rebound, 4: fast-rebound threshold}
+   4 x4 tyre per wheel {1: cold psi, 2: camber deg, 3: toe deg, 4:?, 5/6: derived}
+   5 electronics {1: TC1, 2: TC2, 3: ABS, 4: engine map, 5: telemetry laps}
+   6 aero {1: packed f32 derived, 2: front ride height mm, 3: rear ride height mm, 5: rear wing}
+   7 fuel {1: litres}     9 car preset id (string)     10 version
+   Unknown fields are kept exactly as they are in the template. Fields equal to 0 are left out (proto3). */
+const PB_MSG = new Set(['1','2','3','4','5','6','7','1.3','1.4','2.2','2.3']);
+const PB_PACKED = new Set(['1.1','6.1']);
+function pbVarint(b,i){let r=0,m=1,c;do{c=b[i++];r+=(c&0x7f)*m;m*=128;}while(c&0x80);return [r,i];}
+function pbDecode(b,path=''){
+  const out=[];let i=0;
+  while(i<b.length){
+    let k;[k,i]=pbVarint(b,i);const f=Math.floor(k/8),w=k&7,p=path?path+'.'+f:String(f);
+    if(w===0){let v;[v,i]=pbVarint(b,i);out.push({f,w,v});}
+    else if(w===5){out.push({f,w,v:new DataView(b.buffer,b.byteOffset+i,4).getFloat32(0,true)});i+=4;}
+    else if(w===1){out.push({f,w,raw:b.slice(i,i+8)});i+=8;}
+    else if(w===2){let n;[n,i]=pbVarint(b,i);const sub=b.slice(i,i+n);i+=n;
+      if(PB_MSG.has(p)) out.push({f,w,kids:pbDecode(sub,p)});
+      else if(PB_PACKED.has(p)){const dv=new DataView(sub.buffer,sub.byteOffset,sub.length),a=[];for(let j=0;j+4<=sub.length;j+=4)a.push(dv.getFloat32(j,true));out.push({f,w,packed:a});}
+      else out.push({f,w,raw:sub});}
+    else throw new Error('Unsupported wire type '+w);
+  }
+  return out;
+}
+function pbEncode(nodes){
+  const parts=[];const vi=n=>{const a=[];do{let c=n%128;n=Math.floor(n/128);if(n)c|=0x80;a.push(c);}while(n);return a;};
+  for(const n of nodes){
+    if(n.w===5&&n.v===0) continue;               // proto3: zero floats are omitted
+    parts.push(vi(n.f*8+n.w));
+    if(n.w===0) parts.push(vi(n.v));
+    else if(n.w===5){const d=new Uint8Array(4);new DataView(d.buffer).setFloat32(0,n.v,true);parts.push([...d]);}
+    else if(n.w===1) parts.push([...n.raw]);
+    else { let body;
+      if(n.kids) body=pbEncode(n.kids);
+      else if(n.packed){body=new Uint8Array(n.packed.length*4);const dv=new DataView(body.buffer);n.packed.forEach((x,j)=>dv.setFloat32(j*4,x,true));}
+      else body=n.raw;
+      parts.push(vi(body.length),[...body]); }
+  }
+  const len=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(len);let o=0;for(const p of parts){out.set(p,o);o+=p.length;}return out;
+}
+/* set a float at a path like [4,idx,1] -> idx-th occurrence of field 4, then field 1; creates missing nodes */
+function pbSet(nodes,path,val){
+  let cur=nodes;
+  for(let d=0;d<path.length;d++){
+    const f=path[d],last=d===path.length-1;
+    let idx=0; if(Array.isArray(f)) {idx=f[1];}
+    const fn=Array.isArray(f)?f[0]:f;
+    const hits=cur.filter(n=>n.f===fn);
+    let node=hits[idx];
+    if(last){ if(node){node.v=val;} else cur.push({f:fn,w:5,v:val}); return; }
+    if(!node){ node={f:fn,w:2,kids:[]}; cur.push(node); }
+    cur=node.kids;
+  }
+}
+function pbGet(nodes,path){
+  let cur=nodes,node;
+  for(const f of path){const fn=Array.isArray(f)?f[0]:f,idx=Array.isArray(f)?f[1]:0;node=cur.filter(n=>n.f===fn)[idx];if(!node)return 0;cur=node.kids||[];}
+  return node.v!=null?node.v:node.packed;
+}
+function b64ToBytes(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+
+/* ---------- AC EVO GAME NAMES (folder names inside Saved Games\ACE\Car Setups) ---------- */
+const GAME_CAR = {bmw_m4_gt3:'BMW M4 GT3 Evo',fer_296_gt3:'Ferrari 296 GT3',ford_mustang_gt3:'Ford Mustang GT3',audi_r8_gt3:'Audi R8 LMS GT3 Evo II',
+  por_992_gt3r_rs:'Porsche 992 GT3 R Rennsport',mas_gt2:'Maserati GT2',amg_gt2:'Mercedes-AMG GT2',audi_r8_gt4:'Audi R8 LMS GT4 Evo',bmw_m2cs_r:'BMW M2 CS Racing',
+  lam_st_evo2:'Lamborghini Huracan ST EVO2',fer_f40lm:'Ferrari F40 LM',fer_sf25:'Ferrari SF25',por_992_gt3rs:'Porsche 911 GT3 RS (992)',por_964:'Porsche 911 Turbo 3.6 (964)',mx5_na:'Mazda MX-5 NA'};
+/* internal car id + setup preset code, read from the game's own save files (Saved Games\ACE) */
+const GAME_ID = {bmw_m4_gt3:['ks_bmw_m4_gt3','m4gt3',1],fer_296_gt3:['ks_ferrari_296_gt3','296gt3',1],ford_mustang_gt3:['ks_ford_mustang_gt3','msggt3',1],
+  audi_r8_gt3:['ks_audi_r8_lms_gt3_evo_2','r8gt3',1],por_992_gt3r_rs:['ks_porsche_992_gt3_r_rennsport','992ren',1],mas_gt2:['ks_maserati_mc20_gt2','mcgt2',1],
+  amg_gt2:['ks_mercedes_amg_gt2','amggt2',1],audi_r8_gt4:['ks_audi_r8_lms_gt4_evo','r8gt4',1],bmw_m2cs_r:['ks_bmw_m2_cs_racing','m2csr',2],
+  fer_f40lm:['ks_ferrari_f40_lm','f40lm',1],fer_sf25:['ks_ferrari_sf_25','sf25',1],por_992_gt3rs:['ks_porsche_992_gt3_rs','gt3rs',1],
+  por_964:['ks_porsche_964_turbo_3_6','964',1],mx5_na:['ks_mazda_mx5_na','mx5na',2],
+  lam_st_evo2:['ks_lamborghini_huracan_st_evo2','stevo2',1],por_992_cup:['ks_porsche_992_gt3_cup','992c',1]};
+/* base car id for every car, read from the game's own save files: used to recognise a car's folder by the id inside its files */
+const BASE_ID = {audi_r8_gt2:'ks_audi_r8_lms_gt2',por_gt2rs_cs:'ks_porsche_991ii_gt2_rs_clubsport_evo',por_935:'ks_porsche_935',por_718_gt4cs:'ks_porsche_718_cayman_gt4_cs_mr',
+  por_992_cup:'ks_porsche_992_gt3_cup',fer_488_chal:'ks_ferrari_488_challenge_evo',lam_st_evo2:'ks_lamborghini_huracan_st_evo2',lot_exige_cup:'ks_lotus_exige_v6_cup',
+  mx5_cup:'ks_mazda_mx5_nd_cup',fer_f2004:'ks_ferrari_f2004',lam_sto:'ks_lamborghini_huracan_sto',alfa_gtam:'ks_alfa_romeo_giulia_gtam',dal_stradale:'ks_dallara_stradale_coupe',
+  por_718_gt4rs:'ks_porsche_718_cayman_gt4_rs',bmw_m4_csl:'ks_bmw_m4_csl',bmw_m8:'ks_bmw_m8_competition',fer_296_gtb:'ks_ferrari_296_gtb',lot_emira:'ks_lotus_emira',
+  alp_a110s:'ks_alpine_a110_s',audi_rs3:'ks_audi_rs_3_sportback',audi_rs6:'ks_audi_rs_6_avant',audi_r8_v10:'ks_audi_r8_v10_performance',chev_zl1:'ks_chevrolet_camaro_zl1',
+  bmw_m3_e46:'ks_bmw_m3_e46_csl',honda_s2000:'ks_honda_s2000_ap1',toy_gr86:'ks_toyota_gr86',fer_sp3:'ks_ferrari_daytona_sp3',abarth_695:'ks_abarth_695_biposto',
+  alfa_junior:'ks_alfa_romeo_junior',alp_a290:'ks_alpine_a290_b',hyu_i30n:'ks_hyundai_i30_n_hb',vw_gti_cs:'ks_volkswagen_golf_gti_mk8',alfa_75:'ks_alfa_romeo_75_turbo_evo',
+  alfa_gta:'ks_alfa_romeo_giulia_gta_sprint',bmw_e30:'ks_bmw_m3_e30_evo_iii',merc_190:'ks_mercedes_190e_evo_ii',ford_escort:'ks_ford_escort_rs_cosworth',
+  lancia_delta:'ks_lancia_delta_hf_integrale_evo_ii',peu_205:'ks_peugeot_205_t16',ren_5gt:'ks_renault_5_gt_turbo',honda_nsxr:'ks_honda_nsx_r',toy_supra:'ks_toyota_supra_mkiv',
+  mazda_rx7:'ks_mazda_rx7_fd',fer_gto:'ks_ferrari_288_gto',lam_countach:'ks_lamborghini_countach',dat_240z:'ks_datsun_240z_fairlady',cat_academy:'ks_caterham_academy'};
+for(const [k,g] of Object.entries(GAME_ID)) BASE_ID[k]=g[0];
+const baseOf=fullId=>String(fullId||'').split(/[\\\/]/).pop().replace(/\.carfinalstate$/i,'').split('_preset_')[0];
+const presetId=id=>{const g=GAME_ID[id];return g?`${g[0]}_preset_${g[1]}_mech_${g[2]}_preset_${g[1]}_visual_1`:null;};
+/* the game's own stock Default Setup for these cars (saved from AC EVO 0.9.1).
+   Each is used ONLY for its own car: a file built from another car's save makes AC EVO's physics crash (NaN). */
+const BUILTIN_TPL = {
+  audi_r8_gt3:'CiwKCABAHEcAaD9HFQAAgEEaCg3//2tCFQAAyEIiDw2amZk+FQAAAD8dAABIQxIdDQBgakgSCg1AYOW8FQBAHEUaCg2mm0Q9FQCAu0QSHQ0AYGpIEgoNQGDlvBUAQBxFGgoNpptEPRUAgLtEEh0NAOh9SBIKDaSbxLsVAEAcRRoKDRKDQD0VAIC7RBIdDQDofUgSCg2km8S7FQBAHEUaCg0Sg0A9FQCAu0QaFA0AAOBAFQAA+kUdAAAAQSUAgLtFGhQNAADgQBUAAPpFHQAAAEElAIC7RRoUDQAAAEEVAMDaRR0AAABBJQAAekUaFA0AAABBFQDA2kUdAAAAQSUAAHpFIh4N/P/PQRUAAIDAHc3MTL0lvHSTvS2Ew9/ANbBaArkiHg38/89BFQAAgMAdzcxMvSW8dJO9LZTM38A1pVQCuSIZDfv/y0EVzcxMwB2PwnU9LWltccA1F91TuSIZDfv/y0EVzcxMwB2PwnU9LQqKccA14tlTuSoUDQAAoEAVAAAAQR0AAKBALQAAIEEyIQoQQ01CQkNNQkLTEN9B0xDfQRUAAFxCHQAAikItAACgQDoFDQAA8EFKfmNvbnRlbnRcY2Fyc1xrc19hdWRpX3I4X2xtc19ndDNfZXZvXzJccHJlc2V0c1xrc19hdWRpX3I4X2xtc19ndDNfZXZvXzJfcHJlc2V0X3I4Z3QzX21lY2hfMV9wcmVzZXRfcjhndDNfdmlzdWFsXzEuY2FyZmluYWxzdGF0ZVAC8gEA',
+  audi_r8_gt4:'CiwKCADgK0cAKo9HFQAAiEEaCg3//2tCFQAAyEIiDw1mZuY+FWZmJj8dAACgQBInDQDeVUgSCg0Qhxy8FQAA+kMaCg25NIQ9FQAA+kMlAAD6RC2amZk9EicNAN5VSBIKDRCHHLwVAAD6QxoKDbk0hD0VAAD6QyUAAPpELZqZmT0SJw0AcVlIEgoNOnmOPBUAABZEGgoNY8M4PRUAAPpDJQAA+kQtmpmZPRInDQBxWUgSCg06eY48FQAAFkQaCg1jwzg9FQAA+kMlAAD6RC2amZk9GhQNAAAAQRUAAHpEHQAAMEElAIC7RBoUDQAAAEEVAAB6RB0AADBBJQCAu0QaFA0AABBBFQCAu0QdAAAwQSUAAPpEGhQNAAAQQRUAgLtEHQAAMEElAAD6RCIeDQIAzEEVMzNTwB3MzEy9JexROL0tx8i+wDUJNYe5Ih4NAgDMQRU0M1PAHczMTL0l7FE4vS0qzL7ANf0vh7kiGQ0BAMhBFQAAQMAdrEfhPS0chXLANVNUzrkiGQ0BAMhBFQAAQMAdrEfhPS1rj3LANYVSzrkqCg0AAEBAHQAAQEAyJgoQ1bs7QtW7O0LoZBlC6GQZQhUAAMhCHQAA3EIlAACAPy0AAMBAOgUNAADwQUp6Y29udGVudFxjYXJzXGtzX2F1ZGlfcjhfbG1zX2d0NF9ldm9ccHJlc2V0c1xrc19hdWRpX3I4X2xtc19ndDRfZXZvX3ByZXNldF9yOGd0NF9tZWNoXzFfcHJlc2V0X3I4Z3Q0X3Zpc3VhbF8xLmNhcmZpbmFsc3RhdGVQAvIBAA==',
+  bmw_m4_gt3:'CjEKCAAEJkcAYGpGFQAAiEEaCg0BAGRCFQAAyEIiFB0AAKBCJQAAwEAtAAAgQjUAACBCEh0NANhWSBIKDaabRLsVAIC7RBoKDa5HYT0VAIC7RBIdDQDYVkgSCg2mm0S7FQCAu0QaCg2uR2E9FQCAu0QSHQ0Azi5IEgoNvHSTPBUAAPpDGgoNKVwPPRUAAPpEEh0NAM4uSBIKDbx0kzwVAAD6QxoKDSlcDz0VAAD6RBoUDQAAIEEVAMDaRR0AAMhBJQDA2kUaFA0AACBBFQDA2kUdAADIQSUAwNpFGhQNAAAAQRUAwNpFHQAAoEElAMDaRRoUDQAAAEEVAMDaRR0AAKBBJQDA2kUiHg0DANBBFQEAgMAdmpkZviWzDHG9LYhljcA19AimOSIeDQMA0EEVAACAwB2amRm+JbMMcb0tvGSNwDVfEKY5IhkNAwDMQRXJzEzAHQAAgDItdyhYwDW9xlS2IhkNAwDMQRXJzEzAHQAAgDItmChYwDVN1Ye2KhQNAABAQB0AAKBALQAA8EE9AADIQjIhChCgXutBoF7rQbjX1EG419RBFQAAWEIdAACQQi0AAKBAOgUNAADwQUpoY29udGVudFxjYXJzXGtzX2Jtd19tNF9ndDNccHJlc2V0c1xrc19ibXdfbTRfZ3QzX3ByZXNldF9tNGd0M19tZWNoXzFfcHJlc2V0X200Z3QzX3Zpc3VhbF8xLmNhcmZpbmFsc3RhdGVQAvIBAA==',
+  fer_296_gt3:'CjEKCADgXUcA3BtHFc3MZEEaCg0zM2tCFQAAyEIiFB0AAKBCJQAAAEEtAABwQjUAACBCEh0NAHySSBIKDU+NF70VAAD6RBoKDX9qvD0VAIC7RBIdDQB8kkgSCg1PjRe9FQAA+kQaCg1/arw9FQCAu0QSHQ0AFE1IEgoNKFyPvRUAQBxFGgoNKVwPPhUAgLtEEh0NABRNSBIKDShcj70VAEAcRRoKDSlcDz4VAIC7RBoUDQAAwEEVAAD6RR0AAOBBJQCAu0UaFA0AAMBBFQAA+kUdAADgQSUAgLtFGhQNAACwQRUAwNpFHQAAAEIlAAB6RRoUDQAAsEEVAMDaRR0AAABCJQAAekUiGQ0AAMRBFQAAQMAlTDeJvS3fv5LANWUjW7kiGQ0AAMRBFQAAQMAlTDeJvS30w5LANckTW7kiFA0AAMBBFQAAIMAtsyTDwDUPGe65IhQNAADAQRUAACDALTI1w8A1GjvuuSoUDQAAQEAVAAAAQB0AAKBALQAAIEEyIQoQszVRQiQ0UUJAMcFCRDHBQhUAAFRCHQAAeEItAAAAQToFDQAA8EFKPmtzX2ZlcnJhcmlfMjk2X2d0M19wcmVzZXRfMjk2Z3QzX21lY2hfMV9wcmVzZXRfMjk2Z3QzX3Zpc3VhbF8xUAE=',
+  lam_st_evo2:'CjEKCABg6kYAQBxHFQAAcEEaCg36/29CFQAAyEIiFB0AAHBCJQAAAEEtAAAMQjUAADRCEh0NAHwSSBIKDfhEnTsVAADIQxoKDS4kOT0VAACWQxIdDQB8EkgSCg34RJ07FQAAyEMaCg0uJDk9FQAAlkMSHQ0AfBJIEgoNKG/0OxUAAJZDGgoNyblCPRUAAJZDEh0NAHwSSBIKDShv9DsVAACWQxoKDcm5Qj0VAACWQxoUDQAAkEEVAKCMRR0AANBBJQCA1EUaFA0AAJBBFQCgjEUdAADQQSUAgNRFGhQNAACYQRUAQJxFHQAAuEElAGAGRhoUDQAAkEEVAECcRR0AALhBJQBgBkYiHg0GAMxBFc3MTMAdy8zMvSXMzMy8LZqjZcA1ErgQuiIeDQYAzEEVzcxMwB3LzMy9JczMzLwtUa9lwDWDnhC6IhkNBgDIQRUzMzPAHcvMzD0taTljwDUqWs+5IhkNBgDIQRUzMzPAHcvMzD0tf0RjwDXlV8+5Kg8NAABAQBUAAEBAHQAAQEAyJgoQhYsJQoWLCUJ7qCBCe6ggQhUAAJZCHQAArEIlAACgQC0AAEBBOgUNAADwQUqMAWNvbnRlbnRcY2Fyc1xrc19sYW1ib3JnaGluaV9odXJhY2FuX3N0X2V2bzJccHJlc2V0c1xrc19sYW1ib3JnaGluaV9odXJhY2FuX3N0X2V2bzJfcHJlc2V0X3N0ZXZvMl9tZWNoXzFfcHJlc2V0X3N0ZXZvMl92aXN1YWxfMS5jYXJmaW5hbHN0YXRlUAI=',
+  mas_gt2:'CiwKCAC4CEcAUMNGFc3MZEEaCg0BAHBCFQAAyEIiDw2amZk+FQAAAD8dAACgQhIdDQBgakgSCg1cs8S8FQAASEQaCg2OS7Y9FQAA+kMSHQ0AYGpIEgoNWLPEvBUAAEhEGgoNjku2PRUAAPpDEh0NAFBDSBIKDZ5DZ70VAAD6RBoKDeRPuz0VAAD6QxIdDQBQQ0gSCg2eQ2e9FQAA+kQaCg3kT7s9FQAA+kMaFA0AAOBBFQBAnEUdAAAgQiUAwNpFGhQNAADgQRUAQJxFHQAAIEIlAMDaRRoUDQAAAEIVAOCrRR0AADRCJQBg6kUaFA0AAABCFQDgq0UdAAA0QiUAYOpFIh4NAAC4QRXNzEzAHczMTD0lC9cjvS2+B5PANax7MboiHg0AALhBFc3MTMAdzMxMPSUL1yO9LesIk8A10nsxuiIZDQAAuEEVMDMzwB3LzMw9LV9XwcA1WqMiuiIZDQAAuEEVMDMzwB3LzMw9LX5YwcA186EiuioUDQAAoEAVAACAPx0AAKBAJQAAQEAyJgoQO2BYQjtgWEIJ07JCCdOyQhUAAIJCHQAAlEIlAAAAQC0AAABBOgUNAADwQUp2Y29udGVudFxjYXJzXGtzX21hc2VyYXRpX21jMjBfZ3QyXHByZXNldHNca3NfbWFzZXJhdGlfbWMyMF9ndDJfcHJlc2V0X21jZ3QyX21lY2hfMV9wcmVzZXRfbWNndDJfdmlzdWFsXzEuY2FyZmluYWxzdGF0ZVAC8gEA',
+  amg_gt2:'CiwKCABQw0YAQJxGFQAAYEEaCg1mZnpCFQAAyEIiDw2amZk+Fc3MTD4dAAAgQRIdDQC4CEgSCg2Q9g07FQAAekQaCg1j7UM9FQAASEQSHQ0AuAhIEgoNkPYNOxUAAHpEGgoNY+1DPRUAAEhEEh0NAOj9RxIKDRzZnzwVAAB6RBoKDeJQOj0VAABIRBIdDQDo/UcSCg0c2Z88FQAAekQaCg3iUDo9FQAASEQaFA0AAOBBFQBAnEUdAAAYQiUAIMtFGhQNAADgQRUAQJxFHQAAGEIlACDLRRoUDQAAAEIVAKCMRR0AAChCJQAgy0UaFA0AAABCFQCgjEUdAAAoQiUAIMtFIh4NZmbGQRUAAGDAHc3MTL0lbBIDuy0xn2LANVp8QjkiHg1mZsZBFQAAYMAdzcxMvSVsEgO7LcimYsA1qnhCOSIZDQAAyEEVAABAwB3JzMw9LfPPO8A1lMpxuSIZDQAAyEEVAABAwB3JzMw9LdjXO8A1ictxuSoPDQAAgEAdAABAQD0AAMhCMiEKEHF7FUJxexVCWR8KQlkfCkIVAADIQh0AAPpCLQAAoEA6BQ0AAPBBSnZjb250ZW50XGNhcnNca3NfbWVyY2VkZXNfYW1nX2d0MlxwcmVzZXRzXGtzX21lcmNlZGVzX2FtZ19ndDJfcHJlc2V0X2FtZ2d0Ml9tZWNoXzFfcHJlc2V0X2FtZ2d0Ml92aXN1YWxfMS5jYXJmaW5hbHN0YXRlUALyAQA=',
+  por_992_cup:'CjEKCADAK0YAbJ1GFQAAYEEaCg0AAGBCFQAAyEIiFB0AAKBCJQAAQEEtAABQQjUAAAxCEh0NAOh9SBIKDaabxDwVAAD6QxoKDY/C9TwVAAAWRBIdDQDofUgSCg2mm8Q8FQAA+kMaCg2PwvU8FQAAFkQSJw0AfJJIEgoNAisHPRUAABZEGgoNCtejOxUAAPpDJQAAFkUtmpmZPRInDQB8kkgSCg0CKwc9FQAAFkQaCg0K16M7FQAA+kMlAAAWRS2amZk9GhQNAACgQBUAAPpEHQAA4EAlAEAcRRoUDQAAoEAVAAD6RB0AAOBAJQBAHEUaFA0AAOBAFQBAHEUdAAAQQSUAgDtFGhQNAADgQBUAQBxFHQAAEEElAIA7RSIeDQQA0EEVAACgwB3NzMy9Jb4wmbwt8hCfwDWkjno5Ih4NBADQQRUAAKDAHc3MzL0lvjCZvC3sEZ/ANXzmejkiGQ0EAMxBFZaZecAdj8J1PS23YxbANeYZyLoiGQ0EAMxBFZaZecAdj8J1PS3cZBbANekZyLoqFA0AAMBAHQAAoEAlAACAPy0AACBBMiYKEAQMDUEEDA1B/Cq4wPwquMAVAACWQh0AAMhCJQAAQEAtAAAAQDoFDQAA8EFKeGNvbnRlbnRcY2Fyc1xrc19wb3JzY2hlXzk5Ml9ndDNfY3VwXHByZXNldHNca3NfcG9yc2NoZV85OTJfZ3QzX2N1cF9wcmVzZXRfOTkyY19tZWNoXzFfcHJlc2V0Xzk5MmNfdmlzdWFsXzMuY2FyZmluYWxzdGF0ZVAC8gEA',
+  por_992_gt3r_rs:'CjEKCABQEUYANDdHFQAAcEEaCg0AAGhCFQAAyEIiFB0AAPBCJQAAAEEtAABwQjUAAAxCEh0NAASmSBIKDUBg5bsVAAB6RRoKDc3MTD0VAABIRBIdDQAEpkgSCg1AYOW7FQAAekUaCg3NzEw9FQAASEQSHQ0AyK9IEgoNCtejPBUAAHpFGgoNCtejPBUAAEhEEh0NAMivSBIKDQrXozwVAAB6RRoKDUuU0DwVAABIRBoUDQAAwEAVAAB6RB0AAOBAJQAAekQaFA0AAMBAFQAAekQdAADgQCUAAHpEGhQNAADgQBUAAHpEHQAAAEElAAB6RBoUDQAA4EAVAAB6RB0AAABBJQAAekQiHg0EANBBFQAAgMAdzczMvSUK16O8LSEij8A1bbXlOCIeDQAA0EEVAACAwB3NzMy9JQrXo7wtxyaPwDV6SuY4Ih4NAADIQRXNzEzAHc3MzD0lzczMvS0skELANScutLoiGQ0AAMhBFc3MTMAdzczMPS0GmULANVNHtLoqGQ0AAMBAFQAAAEEdAACgQCUAAABALQAAIEEyIQoQTPCnQUzwp0GoJPRAqCT0QBUAAFxCHQAAjEItAAAwQToFDQAA8EFKSmtzX3BvcnNjaGVfOTkyX2d0M19yX3Jlbm5zcG9ydF9wcmVzZXRfOTkycmVuX21lY2hfMV9wcmVzZXRfOTkycmVuX3Zpc3VhbF8xUALyAQA='
+};
+/* verified from the game's own folders; the rest (marked ?) are best guesses and get replaced by the real folder once the app finds one */
+const GAME_TRACK = {spa:'Circuit de Spa Francorchamps',monza:'Monza',bathurst:'Mount Panorama',nurgp:'Nurburgring',imola:'Imola',cota:'Circuit Of The Americas',
+  fuji:'Fuji Speedway',rbr:'Red Bull Ring',brands:'Brands Hatch',oulton:'Oulton Park',laguna:'Laguna Seca',atlanta:'Road Atlanta',paulricard:'Paul Ricard',
+  suzuka:'Suzuka Circuit?',nordschleife:'Nurburgring Nordschleife?',donington:'Donington Park?',sebring:'Sebring?'};
+
+/* ---------- .carsetup BUILDER ----------
+   Starts from a template saved by the game for this car (keeps its car ID and every field we don't set),
+   then writes the generated setup into it. Fields whose units differ per car (anti-roll bars, wheel rates,
+   bumpstop rates, dampers) are scaled around the template's own value when the car doesn't use the app's scale. */
+const W4=[0,1,2,3], FRONT=[0,1], REAR=[2,3];
+function niceStep(t){for(const s of [10000,5000,2500,1000,500,100,50,10,5,1]) if(Math.abs(t)>=s*2 && Math.abs(t/s-Math.round(t/s))<1e-6) return s; return Math.abs(t)>=10?1:0.1;}
+function buildCarsetup(tpl,out,car,opt={}){
+  const tree=pbDecode(tpl);
+  if(opt.carId){ const n=tree.find(n=>n.f===9); const raw=new TextEncoder().encode(opt.carId); if(n) n.raw=raw; else tree.push({f:9,w:2,raw}); } const rows={}; for(const s of Object.values(out.sections)) for(const p of s) if(p.key) rows[p.key]=p;
+  const rep={}; const has=k=>rows[k]&&rows[k].val!=null;
+  const put=(key,paths,v,how)=>{for(const p of paths) pbSet(tree,p,v); rep[key]={val:v,how};};
+  const pos=k=>{const r=rows[k];return (r.val-r.min)/(r.max-r.min);};
+  // relative scaling: absolute if every template value already sits inside the app range, else scale around the template
+  function scaled(key,paths,kind,groupPaths){
+    if(!has(key)) return;
+    const T=paths.map(p=>pbGet(tree,p)); const r=rows[key];
+    const G=(groupPaths||paths).map(p=>pbGet(tree,p));
+    if(opt.foreign||G.every(t=>t>=r.min&&t<=r.max)) { put(key,paths,r.val,'direct'); return; }
+    const t=T[0]; if(!(t>0)) { rep[key]={val:null,how:'kept'}; return; }
+    const p=pos(key)-0.5; let v;
+    if(kind==='damp') v=Math.max(1,Math.round(t+p*Math.max(3,t*0.8)));
+    else { const st=niceStep(t); v=Math.max(st,Math.round(t*Math.pow(2,p)/st)*st); }
+    put(key,paths,v,'scaled');
+  }
+  // universal units (same in the game menu for every car)
+  if(has('pF')) put('pF',FRONT.map(i=>[[4,i],1]),rows.pF.val,'direct');
+  if(has('pR')) put('pR',REAR.map(i=>[[4,i],1]),rows.pR.val,'direct');
+  if(has('camF')) put('camF',FRONT.map(i=>[[4,i],2]),rows.camF.val,'direct');
+  if(has('camR')) put('camR',REAR.map(i=>[[4,i],2]),rows.camR.val,'direct');
+  if(has('toeF')) put('toeF',FRONT.map(i=>[[4,i],3]),rows.toeF.val,'direct');
+  if(has('toeR')) put('toeR',REAR.map(i=>[[4,i],3]),rows.toeR.val,'direct');
+  if(has('bias')) put('bias',[[1,3,1]],rows.bias.val,'direct');
+  if(has('steer')) put('steer',[[1,2]],rows.steer.val,'direct');
+  if(has('pre')) put('pre',[[1,4,3]],rows.pre.val,'direct');
+  if(has('tc1')) put('tc1',[[5,1]],rows.tc1.val,'direct');
+  if(has('tc2')) { if(opt.hasTC2!=null?opt.hasTC2:pbGet(tree,[5,2])>0) put('tc2',[[5,2]],rows.tc2.val,'direct'); else rep.tc2={val:null,how:'absent'}; }
+  if(has('abs')) put('abs',[[5,3]],rows.abs.val,'direct');
+  if(has('map')) { if(opt.hasMap!=null?opt.hasMap:pbGet(tree,[5,4])>0) put('map',[[5,4]],rows.map.val,'direct'); else rep.map={val:null,how:'absent'}; }
+  if(has('tele')) put('tele',[[5,5]],rows.tele.val,'direct');
+  if(has('fuel')) put('fuel',[[7,1]],rows.fuel.val,'direct');
+  const around=(key,path,span,step,group)=>{ if(!has(key)) return; const r=rows[key], tv=pbGet(tree,path);
+    const G=(group||[path]).map(p=>pbGet(tree,p));
+    if(!(tv>0) || G.every(x=>x>=r.min && x<=r.max)) { put(key,[path],r.val,'direct'); return; }
+    const v=Math.max(step,Math.round((tv+(pos(key)-0.5)*span)/step)*step); put(key,[path],v,'scaled'); };
+  const gRH=[[6,2],[6,3]];   // front and rear ride height decided together so the rake stays sane
+  around('rhF',[6,2],12,1,gRH); around('rhR',[6,3],12,1,gRH); around('wing',[6,5],3,1);
+  // car-specific units
+  const arb=pbGet(tree,[1,1]);
+  if(Array.isArray(arb)&&arb.length>=2){
+    const node=tree.find(n=>n.f===1).kids.find(n=>n.f===1);
+    [['arbF',0],['arbR',1]].forEach(([k,i])=>{ if(!has(k)||!(arb[i]>0)) return; const st=niceStep(arb[i]);
+      const v=Math.max(st,Math.round(arb[i]*Math.pow(2,(pos(k)-0.5)*1.2)/st)*st); node.packed[i]=v; rep[k]={val:v,how:'scaled',unit:'N/m'}; });
+  }
+  const gSpr=W4.map(i=>[[2,i],1]), gBsk=W4.map(i=>[[2,i],2,2]), gDmp=[...W4.map(i=>[[3,i],1]),...W4.map(i=>[[3,i],3])];
+  scaled('sprF',FRONT.map(i=>[[2,i],1]),'',gSpr); scaled('sprR',REAR.map(i=>[[2,i],1]),'',gSpr);
+  scaled('bskF',FRONT.map(i=>[[2,i],2,2]),'',gBsk); scaled('bskR',REAR.map(i=>[[2,i],2,2]),'',gBsk);
+  scaled('sbF',FRONT.map(i=>[[3,i],1]),'damp',gDmp); scaled('srF',FRONT.map(i=>[[3,i],3]),'damp',gDmp);
+  scaled('sbR',REAR.map(i=>[[3,i],1]),'damp',gDmp); scaled('srR',REAR.map(i=>[[3,i],3]),'damp',gDmp);
+  // not mapped yet: kept exactly as the template has them
+  for(const k of ['cas','bsrF','bsrR']) if(has(k)) rep[k]={val:null,how:'kept'};
+  const idNode=tree.find(n=>n.f===9); const carId=idNode&&idNode.raw?new TextDecoder().decode(idNode.raw):'';
+  return {bytes:pbEncode(tree),rep,carId};
+}
+function readCarsetup(bytes){const t=pbDecode(bytes);const id=t.find(n=>n.f===9);return {carId:id&&id.raw?new TextDecoder().decode(id.raw):'',tree:t};}
+
+if(typeof module!=='undefined') module.exports={CLS,RANGE,CARS,TRACKS,FIXES,generate,lapTime,fmtTime,pbDecode,pbEncode,pbGet,pbSet,buildCarsetup,readCarsetup,GAME_CAR,GAME_TRACK};
+</script>
+
+<!-- ===================== UI ===================== -->
+<script>
+const $=id=>document.getElementById(id);
+const LS='apexEvoHub.v1';
+const store=JSON.parse(localStorage.getItem(LS)||'{}');
+const st=Object.assign({car:'bmw_m4_gt3',track:'spa',session:'race',lenType:'min',lenVal:30,pushLaps:2,mandStop:false,wet:false,amb:22,trk:30,style:'1',device:'wheel',cls:'ALL',mods:{},ai:{},fixLog:[],tab:'all'},store.state||{});
+st.mods=st.mods||{}; st.ai=st.ai||{}; st.fixLog=st.fixLog||[];
+let garage=store.garage||[]; let lastOut=null;
+const SEC_NAMES={tyres:'Tyres',electronics:'Electronics',strategy:'Fuel & strategy',suspension:'Suspension',dampers:'Dampers',aero:'Aero'};
+if(st.tab!=='all'&&!SEC_NAMES[st.tab]) st.tab='all';
+store.tanks=store.tanks||{};
+const save=()=>localStorage.setItem(LS,JSON.stringify({state:st,garage,key:store.key||'',custom:store.custom,tanks:store.tanks,carMap:store.carMap||{},seenHelp:store.seenHelp||0}));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),1800);}
+
+/* custom car */
+Object.keys(CLS).forEach(c=>$('cuCls').insertAdjacentHTML('beforeend',`<option value="${c}">${CLS[c].name}</option>`));
+const cu=store.custom||{cls:'GT3',drive:'RWD',eng:'F',hp:500,kg:1300,fl:'atws'};
+$('cuCls').value=cu.cls;$('cuDrive').value=cu.drive;$('cuEng').value=cu.eng;$('cuHp').value=cu.hp;$('cuKg').value=cu.kg;$('cuFl').value=cu.fl;
+function getCar(){
+  const c=CARS.find(x=>x.id===st.car)||CARS[0];
+  if(c.id!=='custom') return c;
+  const fl=$('cuFl').value; store.custom={cls:$('cuCls').value,drive:$('cuDrive').value,eng:$('cuEng').value,hp:+$('cuHp').value||400,kg:+$('cuKg').value||1200,fl};
+  return Object.assign({},c,{cls:store.custom.cls,drive:store.custom.drive,eng:store.custom.eng,hp:store.custom.hp,kg:store.custom.kg,abs:fl.includes('a'),tc:fl.includes('t'),wing:fl.includes('w'),split:fl.includes('s')});
+}
+$('tankCap').addEventListener('input',()=>{const v=Math.round(+$('tankCap').value);const c=getCar();const def=c.tank||CLS[c.cls].tank;
+  if(v>=1&&v!==def) store.tanks[st.car]=v; else delete store.tanks[st.car]; render();save();});
+['cuCls','cuDrive','cuEng','cuHp','cuKg','cuFl'].forEach(id=>$(id).addEventListener('input',()=>{render();save();}));
+
+/* car list */
+const CLS_CHIPS=['ALL','GT3','GT2','GT4','CUP','FORMULA','ROAD','HOTHATCH','HYPER','CLASSIC','CLASSIC_RACE','CLUB'];
+const CHIP_LBL={ALL:'All',CLASSIC_RACE:'Classic race',HOTHATCH:'Hot hatch',FORMULA:'Formula',HYPER:'Hyper',CLUB:'Club'};
+function drawChips(){$('clsChips').innerHTML=CLS_CHIPS.map(c=>`<button class="chip ${st.cls===c?'on':''}" data-c="${c}">${CHIP_LBL[c]||c}</button>`).join('');}
+$('clsChips').onclick=e=>{const c=e.target.dataset.c;if(!c)return;st.cls=c;drawChips();drawCars();};
+function drawCars(){
+  const q=$('carSearch').value.toLowerCase();
+  $('carList').innerHTML=CARS.filter(c=>(st.cls==='ALL'||c.cls===st.cls||c.id==='custom')&&(!q||c.name.toLowerCase().includes(q)))
+   .map(c=>`<div class="car ${c.id===st.car?'on':''}" data-id="${c.id}"><span>${c.name}${BUILTIN_TPL[c.id]?' <b class="auto" title="Sends to AC EVO automatically">⚡</b>':''}</span><span class="tag ${c.cls}">${c.id==='custom'?'MOD':c.cls.replace('_',' ')}</span></div>`).join('');
+}
+$('carSearch').oninput=drawCars;
+$('carList').onclick=e=>{const el=e.target.closest('.car');if(!el)return;selectCar(el.dataset.id);};
+function selectCar(id){ if(st.car!==id){st.car=id;st.mods={};st.ai={};st.fixLog=[];$('aiOut').style.display='none';} drawCars();render();save(); }
+
+/* track */
+$('track').innerHTML=TRACKS.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+$('track').onchange=()=>{st.track=$('track').value;st.mods={};st.ai={};st.fixLog=[];render();save();};
+
+/* segmented controls */
+function seg(id,key,cb){const el=$(id);const set=()=>[...el.children].forEach(b=>b.classList.toggle('on',String(st[key])===b.dataset.v));
+  el.onclick=e=>{const v=e.target.dataset.v;if(v==null)return;st[key]=(key==='wet')?(v==='wet'):v;if(key==='wet')set2();else set();cb&&cb();render();save();};
+  const set2=()=>[...el.children].forEach(b=>b.classList.toggle('on',(st.wet?'wet':'dry')===b.dataset.v));
+  key==='wet'?set2():set(); el._sync=key==='wet'?set2:set;}
+seg('session','session',syncSession); seg('lenType','lenType'); seg('wet','wet'); seg('style','style'); seg('device','device');
+function syncSession(){$('raceOpts').style.display=st.session==='race'?'':'none';$('qualiOpts').style.display=st.session==='quali'?'':'none';}
+$('lenVal').oninput=()=>{st.lenVal=Math.max(1,+$('lenVal').value||1);render();save();};
+$('mandStop').onchange=()=>{st.mandStop=$('mandStop').checked;render();save();};
+$('pushLaps').oninput=()=>{st.pushLaps=+$('pushLaps').value;$('pushV').textContent=st.pushLaps;render();save();};
+$('amb').oninput=()=>{st.amb=+$('amb').value;$('ambV').textContent=st.amb+'°C';render();save();};
+$('trk').oninput=()=>{st.trk=+$('trk').value;$('trkV').textContent=st.trk+'°C';render();save();};
+
+function syncInputs(){
+  $('track').value=st.track;$('lenVal').value=st.lenVal;$('mandStop').checked=st.mandStop;$('pushLaps').value=st.pushLaps;$('pushV').textContent=st.pushLaps;
+  $('amb').value=st.amb;$('ambV').textContent=st.amb+'°C';$('trk').value=st.trk;$('trkV').textContent=st.trk+'°C';
+  ['session','lenType','wet','style','device'].forEach(i=>$(i)._sync());syncSession();drawChips();drawCars();
+}
+
+/* fixer */
+$('fix').innerHTML=FIXES.map(f=>`<button data-f="${f.id}"><small>${f.ph}</small>${f.t}</button>`).join('');
+$('fix').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=FIXES.find(x=>x.id===b.dataset.f);
+  for(const [k,d] of Object.entries(f.d)) st.mods[k]=+((st.mods[k]||0)+d).toFixed(3);
+  st.fixLog.push(f.t);render();save();toast('Applied: '+f.t);};
+$('resetFix').onclick=()=>{st.mods={};st.fixLog=[];render();save();};
+
+/* tabs */
+function drawTabs(){$('tabs').innerHTML=['all',...Object.keys(SEC_NAMES)].map(k=>`<button class="tab ${st.tab===k?'on':''}" data-t="${k}">${k==='all'?'Full sheet':SEC_NAMES[k]}</button>`).join('');}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;st.tab=t;drawTabs();drawSheet();save();};
+
+function fmtVal(p){
+  if(p.fmt==='n') return p.val.toLocaleString('en-US')+'<small>N/m</small>';
+  const v=p.dec!=null?p.val.toFixed(p.dec):p.val;
+  return v+(p.unit?`<small>${p.unit}</small>`:'');
+}
+function fmtDelta(p){
+  const d=p.val-p.base; if(!p.src||Math.abs(d)<1e-9) return '';
+  const s=d>0?'▲ +':'▼ ';const dv=p.fmt==='n'?d.toLocaleString('en-US'):(p.dec!=null?d.toFixed(p.dec):+d.toFixed(2));
+  return `<span class="delta">${s}${dv}</span>`;
+}
+function gameNote(p){
+  const b=LINK.lastBuild; if(!b) return ''; const r=b.rep[p.key]; if(!r) return '';
+  if(r.how==='scaled') return `<span class="gv">→ in game: ${r.val.toLocaleString('en-US')}${r.unit?' '+r.unit:''} (this car's scale)</span>`;
+  if(r.how==='kept') return `<span class="gv k">→ not transferred yet: kept from your saved setup. Set it in game.</span>`;
+  if(r.how==='absent') return `<span class="gv k">→ not on this car</span>`;
+  return '';
+}
+function drawSheet(){
+  if(!lastOut) return;
+  const keys=st.tab==='all'?Object.keys(SEC_NAMES):[st.tab];
+  $('sheet').innerHTML=keys.map(sec=>{
+    const rows=lastOut.sections[sec]; if(!rows||!rows.length) return '';
+    const nP=rows.filter(r=>!r.info&&!r.na&&!r.grp).length;
+    return `<div class="sec"><h3>${SEC_NAMES[sec]}<em>${nP?nP+' params':''}</em></h3>${rows.map(p=>{
+      if(p.grp) return `<div class="grp">${p.label}</div>`;
+      if(p.info) return `<div class="info"><b>${p.label}</b>${p.txt}</div>`;
+      if(p.txt===true) return `<div class="p"><span class="n">${p.label}</span><span class="val">${p.val}</span><span class="note">${p.note||''}</span></div>`;
+      if(p.na) return `<div class="p na"><span class="n">${p.label}</span><span class="val">${p.txt}</span></div>`;
+      const pos=(p.val-p.min)/(p.max-p.min)*100;
+      return `<div class="p ${p.src==='ai'?'ai':p.src==='fix'?'chg':''}"><span class="n">${p.label}${fmtDelta(p)}</span><span class="val">${fmtVal(p)}</span>
+        <div class="bar"><b style="width:${pos}%"></b><i style="left:calc(${pos}% - 1px)"></i></div>
+        <span class="note">${p.note||''}</span>${gameNote(p)}<span class="rng">${p.fmt==='n'?p.min.toLocaleString('en-US')+' – '+p.max.toLocaleString('en-US'):p.min+' – '+p.max}</span></div>`;
+    }).join('')}</div>`;
+  }).join('');
+}
+
+function inputs(){
+  return {car:getCar(),track:TRACKS.find(t=>t.id===st.track)||TRACKS[0],session:st.session,lenType:st.lenType,lenVal:+st.lenVal,pushLaps:+st.pushLaps,mandStop:st.mandStop,
+    wet:st.wet,ambient:st.amb,trackTemp:st.trk,style:+st.style,device:st.device,mods:st.mods,ai:st.ai,tank:store.tanks[st.car]||null};
+}
+function render(){
+  const inp=inputs(); const car=inp.car, t=inp.track;
+  $('customCard').style.display=st.car==='custom'?'':'none';
+  const defTank=car.tank||CLS[car.cls].tank; $('tankDef').textContent='default '+defTank+' L';
+  if(document.activeElement!==$('tankCap')) $('tankCap').value=store.tanks[st.car]||defTank;
+  lastOut=generate(inp); const o=lastOut, S=o.strat;
+  $('hCar').textContent=car.name;
+  $('hSub').innerHTML=`<span class="tag ${car.cls}">${CLS[car.cls].name}</span> <span>${t.name}</span>
+    <span class="badge ${st.session==='quali'?'q':'r'}">${st.session==='quali'?'Qualifying':'Race · '+st.lenVal+(st.lenType==='min'?' min':' laps')}</span>
+    ${st.wet?'<span class="badge w">Wet</span>':''}<span style="color:var(--dim)">${car.drive} · ${car.hp} hp · ${car.kg} kg · ${{F:'front',M:'mid',R:'rear'}[car.eng]}-engine</span>`;
+  const g=k=>{for(const s of Object.values(o.sections))for(const p of s)if(p.key===k)return p;};
+  const pF=g('pF'),pR=g('pR');
+  $('kpis').innerHTML=[
+    ['Est. lap',fmtTime(S.lap),'dry pace target'],
+    [st.session==='quali'?'Push laps':'Race laps',S.laps,st.session==='quali'?'in the run':(S.stops?S.stops+' stop(s)':'no stop')],
+    ['Fuel',car.ev?'EV':Math.ceil(S.fuel)+' L',car.ev?'battery':S.perLap.toFixed(2)+' L/lap'],
+    ['Cold psi F/R',pF.val.toFixed(1)+'/'+pR.val.toFixed(1),'→ '+o.hot.toFixed(1)+' hot'],
+    ['Tyre',st.wet?'Wets':'Slicks',t.wear>0.65?'high wear track':'normal wear']
+  ].map(([k,v,s])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  $('trackInfo').innerHTML=`${t.len} km · GT3 ref ${fmtTime(t.gt3)}<br>Downforce ${Math.round(t.df*100)}% · Speed ${Math.round(t.spd*100)}% · Braking ${Math.round(t.brk*100)}% · Bumps ${Math.round(t.bump*100)}%`;
+  $('brief').innerHTML=o.brief.map(b=>`<li>${b}</li>`).join('');
+  const nf=st.fixLog.length; $('fixCount').textContent=nf?nf+' fix(es) applied':'No changes applied';
+  $('fixLog').innerHTML=st.fixLog.map((f,i)=>`${i+1}. ${f}`).join('<br>');
+  LINK.lastBuild=linkBuild(); drawLink();
+  drawTabs(); drawSheet(); drawGarage();
+}
+
+/* ---------- natural-language prompt ---------- */
+const TRACK_ALIAS={spa:['spa','francorchamps'],monza:['monza'],suzuka:['suzuka'],bathurst:['bathurst','panorama','mount'],nordschleife:['nordschleife','nords','green hell','touristenfahrten','ring tf','nos'],
+  nurgp:['nurburgring gp','nürburgring gp','nurb gp','ring gp'],imola:['imola'],cota:['cota','americas','austin'],fuji:['fuji'],rbr:['red bull','rbr','spielberg','austria'],
+  brands:['brands'],paulricard:['paul ricard','ricard','castellet'],donington:['donington'],oulton:['oulton'],laguna:['laguna','corkscrew'],atlanta:['atlanta','petit'],sebring:['sebring']};
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9. ]/g,' ');}
+function parsePrompt(txt){
+  const n=' '+norm(txt)+' '; const out={};
+  // track
+  for(const [id,al] of Object.entries(TRACK_ALIAS)) if(al.some(a=>n.includes(' '+norm(a)))) {out.track=id; if(id!=='nurgp') {} }
+  if(/nurburgring|nurb/.test(n) && !out.track) out.track=/gp/.test(n)?'nurgp':'nordschleife';
+  if(out.track==='nordschleife' && /\bgp\b/.test(n)) out.track='nurgp';
+  // car: token overlap score
+  const qTok=new Set(n.split(/\s+/).filter(Boolean));
+  let best=null,bs=0;
+  for(const c of CARS){ if(c.id==='custom')continue;
+    const toks=[...new Set([...norm(c.name).split(/\s+/),...norm(c.name.replace(/[-_]/g,'')).split(/\s+/)])].filter(x=>x.length>1||/\d/.test(x));
+    let sc=0; for(const tk of toks) if(qTok.has(tk)) sc+= /\d/.test(tk)?2.2:(tk.length>3?1.5:1);
+    sc-=toks.length*0.02;
+    if(sc>bs){bs=sc;best=c;}
+  }
+  if(best&&bs>=1.4) out.car=best.id;
+  // session
+  if(/\b(quali|qualifying|qualy|hotlap|hot lap|time attack|pole)\b/.test(n)) out.session='quali';
+  else if(/\b(race|sprint|endurance|stint)\b/.test(n)) out.session='race';
+  let m;
+  if((m=n.match(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours)\b/))){out.lenType='min';out.lenVal=Math.round(+m[1]*60);out.session=out.session||'race';}
+  if((m=n.match(/(\d+)\s*(m|min|mins|minute|minutes)\b/))){out.lenType='min';out.lenVal=+m[1];out.session=out.session||'race';}
+  if((m=n.match(/(\d+)\s*(lap|laps)\b/))){ if(out.session==='quali'){out.pushLaps=Math.min(6,+m[1]);} else {out.lenType='laps';out.lenVal=+m[1];out.session='race';} }
+  if(/\b(wet|rain|raining|damp)\b/.test(n)) out.wet=true; else if(/\bdry\b/.test(n)) out.wet=false;
+  if(/mandatory|pit stop|pitstop/.test(n)) out.mandStop=true;
+  if((m=n.match(/track\s*(?:temp)?\s*(\d{1,2})/))) out.trk=+m[1];
+  if(/\b(controller|gamepad|pad)\b/.test(n)) out.device='pad';
+  return out;
+}
+function runPrompt(){
+  const txt=$('prompt').value.trim(); if(!txt) return;
+  const o=parsePrompt(txt); const got=[];
+  if(o.car && o.car!==st.car){st.car=o.car;got.push(CARS.find(c=>c.id===o.car).name);}
+  else if(o.car) got.push(CARS.find(c=>c.id===o.car).name);
+  if(o.track){st.track=o.track;got.push(TRACKS.find(t=>t.id===o.track).name);}
+  for(const k of ['session','lenType','lenVal','pushLaps','wet','mandStop','trk','device']) if(o[k]!=null) st[k]=o[k];
+  st.mods={};st.ai={};st.fixLog=[];$('aiOut').style.display='none';
+  if(o.car){st.cls='ALL';$('carSearch').value='';}
+  syncInputs();render();save();
+  toast(got.length?'Built: '+got.join(' @ '):'Car/track not recognised. Using current selection.');
+}
+$('go').onclick=runPrompt; $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')runPrompt();});
+
+/* ---------- export ---------- */
+function sheetText(){
+  const i=inputs(),o=lastOut,L=[];
+  L.push(`APEX // AC EVO SETUP: ${i.car.name} @ ${i.track.name}`);
+  L.push(`${st.session==='quali'?'QUALIFYING':'RACE '+st.lenVal+(st.lenType==='min'?' min':' laps')} | ${st.wet?'WET':'DRY'} | air ${st.amb}°C track ${st.trk}°C`);
+  for(const [sec,rows] of Object.entries(o.sections)){L.push('\n['+SEC_NAMES[sec].toUpperCase()+']');
+    for(const p of rows){ if(p.grp) L.push(`  -- ${p.label} --`); else if(p.info||p.na) L.push(`  ${p.label}: ${p.txt}`); else if(p.txt===true) L.push(`  ${p.label.padEnd(28)} ${p.val}`);
+      else L.push(`  ${p.label.padEnd(28)} ${(p.dec!=null?p.val.toFixed(p.dec):p.val)+(p.unit?' '+p.unit:'')}`);} }
+  return L.join('\n');
+}
+$('copyBtn').onclick=()=>{navigator.clipboard.writeText(sheetText()).then(()=>toast('Setup sheet copied'));};
+$('printBtn').onclick=()=>window.print();
+$('jsonBtn').onclick=()=>{const i=inputs();const data={app:'APEX EVO Setup Hub',game:'Assetto Corsa EVO (EA 0.9)',car:i.car.name,track:i.track.name,session:st.session,length:st.lenVal+' '+st.lenType,wet:st.wet,
+  setup:Object.fromEntries(Object.entries(lastOut.sections).map(([s,r])=>[s,(()=>{let g='';return r.filter(p=>{if(p.grp){g=p.label;return false;}p._g=g;return !p.info&&!p.na;}).map(p=>({key:p.key,group:p._g||undefined,label:p.label,value:p.val,unit:p.unit||undefined}));})()])),strategy:lastOut.strat};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download=`${i.car.name}_${i.track.id}_${st.session}.json`.replace(/[^\w.-]+/g,'_');a.click();};
+
+/* ---------- garage ---------- */
+function drawGarage(){$('garage').innerHTML=garage.length?garage.map((g,i)=>`<div class="g"><span data-i="${i}">${g.name}<br><small style="color:var(--dim)">${g.sub}</small></span><button class="btn sm" data-d="${i}">✕</button></div>`).join(''):'<div class="disc">No saved setups yet.</div>';}
+$('saveBtn').onclick=()=>{const i=inputs();const name=$('saveName').value.trim()||`${i.car.name} @ ${i.track.name}`;
+  garage.unshift({name,sub:`${st.session} · ${new Date().toLocaleDateString()}`,state:JSON.parse(JSON.stringify(st))});$('saveName').value='';save();drawGarage();toast('Saved to garage');};
+$('garage').onclick=e=>{const d=e.target.dataset.d, i=e.target.closest('span')?.dataset.i;
+  if(d!=null){garage.splice(+d,1);save();drawGarage();return;}
+  if(i!=null){Object.assign(st,JSON.parse(JSON.stringify(garage[+i].state)));syncInputs();render();save();toast('Loaded '+garage[+i].name);}};
+
+/* ---------- Claude AI engineer ---------- */
+$('apiKey').value=store.key||'';
+$('apiKey').onchange=()=>{store.key=$('apiKey').value.trim();save();};
+$('clearAI').onclick=()=>{st.ai={};$('aiOut').style.display='none';render();save();};
+const SYSTEM=`You are a professional race engineer and esports setup specialist for Assetto Corsa EVO (Kunos Simulazioni, Early Access build 0.9; 0.9 introduced a new racing slick tyre model for GT racing cars and mandatory pit stops in multiplayer; AC EVO has no tyre blankets).
+The setup screen has these sections: Tyres (per axle: pressure, toe, camber, front caster), Electronics (TC1, TC2, ABS, engine map, telemetry laps), Fuel & strategy (fuel, compound), Suspension (front/rear ARB, brake bias, steer ratio, per-axle wheel rate, bumpstop rate, bumpstop range, diff preload), Dampers (per-axle slow bump and slow rebound), Aero (front/rear ride height, rear wing angle).
+You receive a baseline setup produced by a physics-rule engine and must refine it to what a top-level sim racer would run for the given car, track, session and conditions, while respecting the driver's preferred balance.
+Rules:
+- Only change parameters that are genuinely improved by your knowledge of this specific car and track. Keep values inside each parameter's min/max and step.
+- Use the exact parameter keys provided.
+- Be specific to the car's real characteristics (layout, aero, known handling traits in AC EVO) and the track's corners.
+Respond with ONLY a JSON object, no markdown fences:
+{"summary":"2-4 sentences on the philosophy","changes":[{"key":"<param key>","value":<number>,"reason":"short reason"}],"driving_tips":["corner-specific tip", "..."],"warnings":["anything the driver must check in-game"]}`;
+$('askAI').onclick=async()=>{
+  const key=$('apiKey').value.trim(); if(!key){toast('Enter your Anthropic API key first');$('apiKey').focus();return;}
+  store.key=key;save();
+  const i=inputs(),out=$('aiOut'); out.style.display='block'; out.innerHTML='<span class="spin"></span>Connecting to Claude…';
+  const params=[];for(const rows of Object.values(lastOut.sections))for(const p of rows)if(!p.info&&!p.na&&!p.grp&&p.txt!==true)params.push({key:p.key,label:(p.group?p.group+' / ':'')+p.label,value:p.val,unit:p.unit,min:p.min,max:p.max,step:p.step});
+  const payload={car:{name:i.car.name,class:CLS[i.car.cls].name,drive:i.car.drive,engine_position:i.car.eng,hp:i.car.hp,kg:i.car.kg,abs:i.car.abs,tc:i.car.tc},
+    track:{name:i.track.name,length_km:i.track.len,key_sections:i.track.key},session:st.session,race_length:st.session==='race'?`${st.lenVal} ${st.lenType}`:null,
+    mandatory_stop:st.mandStop,conditions:{wet:st.wet,air_c:st.amb,track_c:st.trk},driver:{balance_preference:{1:'stable',0.5:'neutral',0:'pointy/oversteer'}[st.style],input:st.device},
+    handling_fixes_applied:st.fixLog,driver_notes:$('aiNotes').value.trim()||null,strategy:{est_lap:fmtTime(lastOut.strat.lap),laps:lastOut.strat.laps,fuel_l:Math.ceil(lastOut.strat.fuel)},baseline_params:params};
+  try{
+    const {default:Anthropic}=await import('https://esm.sh/@anthropic-ai/sdk');
+    const client=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true});
+    out.innerHTML='<span class="spin"></span>Claude is engineering your setup…';
+    let txt='';
+    const stream=client.beta.messages.stream({
+      model:'claude-opus-5-5',max_tokens:16000,
+      betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
+      thinking:{type:'adaptive'},output_config:{effort:'high'},
+      system:SYSTEM,
+      messages:[{role:'user',content:'Refine this AC EVO setup:\n'+JSON.stringify(payload)}]
+    });
+    stream.on('text',d=>{txt+=d;out.innerHTML='<span class="spin"></span>Receiving… '+txt.length+' chars';});
+    const msg=await stream.finalMessage();
+    if(msg.stop_reason==='refusal'){out.textContent='Claude declined this request.';return;}
+    const full=msg.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    const js=JSON.parse(full.slice(full.indexOf('{'),full.lastIndexOf('}')+1));
+    const valid=new Set(params.map(p=>p.key)); let n=0; st.ai={};
+    for(const c of js.changes||[]) if(valid.has(c.key)&&isFinite(+c.value)){st.ai[c.key]=+c.value;n++;}
+    render();save();
+    const esc=s=>String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+    out.innerHTML=`<b style="color:var(--vio)">CLAUDE · ${n} change(s) applied</b>\n\n${esc(js.summary||'')}\n\n`+
+      (js.changes||[]).map(c=>`• ${esc(c.key)} → ${esc(c.value)}: ${esc(c.reason||'')}`).join('\n')+
+      (js.driving_tips?.length?`\n\n<b>Driving tips</b>\n`+js.driving_tips.map(t=>'• '+esc(t)).join('\n'):'')+
+      (js.warnings?.length?`\n\n<b style="color:var(--amb)">Check in-game</b>\n`+js.warnings.map(t=>'• '+esc(t)).join('\n'):'');
+    toast('Claude refined '+n+' parameter(s)');
+  }catch(err){
+    const m=String(err&&err.message||err);
+    out.innerHTML='<span style="color:var(--red)">Error:</span> '+m.replace(/[<>]/g,'')+(/401|auth/i.test(m)?'\nCheck your API key.':/fetch|network|import/i.test(m)?'\nCheck your internet connection.':'');
+  }
+};
+
+
+/* ---------- AC EVO LINK: write setups straight into Saved Games\ACE\Car Setups ---------- */
+const LINK={dir:null,cars:{},ok:false,lastBuild:null};   // cars: folderName -> {tracks:{trackFolder:[{name,handle,bytes,carId}]}, carId}
+const FS_OK='showDirectoryPicker' in window;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('apexEvoLink',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbSet(k,v){const db=await idb();return new Promise(r=>{const tx=db.transaction('h','readwrite');tx.objectStore('h').put(v,k);tx.oncomplete=r;});}
+async function idbGet(k){const db=await idb();return new Promise(r=>{const q=db.transaction('h').objectStore('h').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});}
+const normName=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+
+async function linkPerm(ask){
+  if(!LINK.dir) return false;
+  const o={mode:'readwrite'}; if((await LINK.dir.queryPermission(o))==='granted') return true;
+  return ask ? (await LINK.dir.requestPermission(o))==='granted' : false;
+}
+async function linkConnect(){
+  if(!FS_OK){toast('Use Chrome or Edge for direct transfer');return;}
+  try{
+    let d=await window.showDirectoryPicker({id:'acevo',mode:'readwrite',startIn:'documents'});
+    // accept the ACE folder or Car Setups itself
+    if(d.name!=='Car Setups'){ try{ d=await d.getDirectoryHandle('Car Setups'); }catch(e){ if(d.name==='ACE') d=await d.getDirectoryHandle('Car Setups',{create:true}); else { toast('Pick Saved Games \\ ACE \\ Car Setups'); return; } } }
+    LINK.dir=d; await idbSet('dir',d); const n=await linkMakeFolders(); await linkScan(); toast('AC EVO folder connected · '+n+' car folders ready');
+  }catch(e){ if(e.name!=='AbortError') toast('Could not open folder: '+e.message); }
+}
+/* the same folder for every car on any PC: verified game names where known, app names otherwise */
+const carFolderName=c=>(GAME_CAR[c.id]||c.name.replace(/ \(0\.10\)$/,'')).replace(/[<>:"\/\\|?*]/g,'');
+async function linkMakeFolders(){
+  if(!LINK.dir||!(await linkPerm(true))) return 0; let n=0;
+  for(const c of CARS){ if(c.id==='custom') continue; try{ await LINK.dir.getDirectoryHandle(carFolderName(c),{create:true}); n++; }catch(e){} }
+  return n;
+}
+async function linkScan(){
+  LINK.cars={}; LINK.ok=false;
+  if(!LINK.dir||!(await linkPerm(false))) { drawLink(); return; }
+  for await (const [carName,carH] of LINK.dir.entries()){
+    if(carH.kind!=='directory') continue; const c={tracks:{},carId:''};
+    for await (const [trName,trH] of carH.entries()){
+      if(trH.kind!=='directory') continue; c.tracks[trName]=[];
+      for await (const [fn,fh] of trH.entries()){
+        if(fh.kind!=='file'||!/\.carsetup$/i.test(fn)) continue;
+        try{ const bytes=new Uint8Array(await (await fh.getFile()).arrayBuffer()); const {carId}=readCarsetup(bytes);
+          c.tracks[trName].push({name:fn,bytes,carId}); if(carId&&!c.carId) c.carId=carId; }catch(e){}
+      }
+    }
+    if(c.carId) LINK.cars[carName]=c;
+  }
+  LINK.ok=true; drawLink(); render();
+}
+/* which game folder belongs to the selected app car */
+/* the folder for a car: exact rules only (manual choice > the car's own folder > a folder whose files carry this car's id) */
+function gameCarFor(car){
+  const map=store.carMap||{}; if(map[car.id]&&LINK.cars[map[car.id]]) return map[car.id];
+  const own=carFolderName(car); if(LINK.cars[own]) return own;
+  const base=BASE_ID[car.id]; if(!base) return null;
+  for(const [n,c] of Object.entries(LINK.cars)) if(!/folder test/i.test(n) && realFiles(c).some(f=>baseOf(f.carId)===base)) return n;
+  return null;
+}
+const realFiles=c=>Object.values(c.tracks).flat().filter(f=>!/^apex /i.test(f.name)&&/_preset_/.test(f.carId));
+function gameTrackFor(trackId,gc){
+  const want=GAME_TRACK[trackId]||TRACKS.find(t=>t.id===trackId).name; const clean=want.replace(/\?$/,'');
+  if(gc){ const hit=Object.keys(gc.tracks).find(n=>normName(n)===normName(clean)); if(hit) return {name:hit,sure:true}; }
+  for(const c of Object.values(LINK.cars)){ const hit=Object.keys(c.tracks).find(n=>normName(n)===normName(clean)); if(hit) return {name:hit,sure:true}; }
+  return {name:clean,sure:!want.endsWith('?')};
+}
+/* template = a setup the game saved for this car; prefer one named "default", never one this app wrote unless nothing else */
+function pickTemplate(gc,trackFolder,car){
+  const base=BASE_ID[car.id]; const all=[];
+  for(const [tr,files] of Object.entries(gc.tracks)) for(const f of files)
+    if(!/^apex /i.test(f.name) && /_preset_/.test(f.carId) && (!base||baseOf(f.carId)===base)) all.push(Object.assign({tr},f));
+  const score=f=>(/default/i.test(f.name)?10:0)+(f.tr===trackFolder?3:0);
+  return all.sort((a,b)=>score(b)-score(a))[0]||null;
+}
+function linkTarget(){
+  const car=getCar(); const gcName=LINK.ok?gameCarFor(car):null; const gc=gcName?LINK.cars[gcName]:null;
+  const tr=gameTrackFor(st.track,gc); let tpl=gc?pickTemplate(gc,tr.name,car):null; let built=false;
+  if(!tpl && BUILTIN_TPL[car.id]){ built=true; tpl={tr:'built-in',name:'stock default',bytes:b64ToBytes(BUILTIN_TPL[car.id])}; }
+  const gcFinal=car.id==='custom'?null:(gcName||carFolderName(car));   // always this car's own folder
+  const file=`APEX ${st.session==='quali'?'Quali':'Race'} ${st.wet?'Wet':'Dry'}.carsetup`;
+  return {car,gcName:gcFinal,gc,tr,tpl,file,built};
+}
+function linkBuild(){
+  const T=linkTarget(); if(!T.tpl||!lastOut) return null;
+  const files=T.gc?realFiles(T.gc):[]; const any=p=>files.some(f=>{try{return pbGet(pbDecode(f.bytes),p)>0;}catch(e){return false;}});
+  const opt=T.built?{}:{hasTC2:any([5,2]),hasMap:any([5,4])};
+  try{ return Object.assign(buildCarsetup(T.tpl.bytes,lastOut,T.car,opt),{T}); }catch(e){ console.error(e); return null; }
+}
+async function linkSend(){
+  if(!LINK.dir){ await linkConnect(); if(!LINK.dir) return; }
+  if(!(await linkPerm(true))){toast('Folder permission was not given');return;}
+  if(!LINK.ok) await linkScan();
+  const b=linkBuild(); if(!b){const c=getCar(); toast(c.id==='custom'?'Pick a real car to send':'First time for '+c.name+': in AC EVO open its Setup → Default Setup → Save, then Rescan'); return;}
+  try{
+    const carH=await LINK.dir.getDirectoryHandle(b.T.gcName,{create:true});
+    const trH=await carH.getDirectoryHandle(b.T.tr.name,{create:true});
+    const fh=await trH.getFileHandle(b.T.file,{create:true}); const w=await fh.createWritable(); await w.write(b.bytes); await w.close();
+    const back=readCarsetup(new Uint8Array(await (await fh.getFile()).arrayBuffer()));   // read back to verify
+    if(back.carId!==b.carId) throw new Error('verification failed');
+    toast('Sent: '+b.T.gcName+' @ '+b.T.tr.name);
+    $('linkLog').innerHTML=`✔ Written to <b>${b.T.gcName} / ${b.T.tr.name} / ${b.T.file}</b><br>In AC EVO: choose <b>${b.T.gcName}</b> at <b>${b.T.tr.name}</b>, then Setup → Load/Save → "${b.T.file.replace('.carsetup','')}".`;
+    await linkScan();
+  }catch(e){ toast('Transfer failed: '+e.message); }
+}
+function linkDownload(){
+  const b=linkBuild(); if(!b){toast('Connect the AC EVO folder (or pick a template) first');return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b.bytes],{type:'application/octet-stream'}));a.download=b.T.file;a.click();
+  $('linkLog').innerHTML=`Downloaded. Put it in <b>Saved Games\\ACE\\Car Setups\\${b.T.gcName}\\${b.T.tr.name}\\</b>`;
+}
+async function linkTemplateFile(file){
+  const bytes=new Uint8Array(await file.arrayBuffer()); let carId='';
+  try{ carId=readCarsetup(bytes).carId; }catch(e){ toast('Not an AC EVO setup file'); return; }
+  const car=getCar(); const name=GAME_CAR[car.id]||car.name;
+  LINK.cars[name]=LINK.cars[name]||{tracks:{},carId}; const tr=gameTrackFor(st.track,null).name;
+  (LINK.cars[name].tracks[tr]=LINK.cars[name].tracks[tr]||[]).push({name:file.name,bytes,carId});
+  store.carMap=store.carMap||{}; store.carMap[car.id]=name; LINK.ok=true; save(); drawLink(); render(); toast('Template loaded for '+car.name);
+}
+function drawLink(){
+  const el=$('linkBody'); if(!el) return;
+  const T=linkTarget(); const nCars=Object.keys(LINK.cars).length;
+  let status;
+  if(!FS_OK) status='<span style="color:var(--amb)">This browser cannot write to folders. Open the app in Chrome or Edge, or use Download.</span>';
+  else if(!LINK.dir) status='Not connected. Connect once and the app remembers the folder.';
+  else if(!LINK.ok) status='Folder remembered. Click <b>Send</b> (or Rescan) to re-allow access.';
+  else status=`Connected · <b>${nCars}</b> car${nCars===1?'':'s'} ready`;
+  const opts='';
+  el.innerHTML=`<div class="disc" style="margin-bottom:8px">${status}</div>
+   ${LINK.ok||T.built?`<label class="l">Folder for ${T.car.name}</label>
+   <div class="inp" style="color:#fff">${T.gcName||'—'}</div>
+   <div class="disc" style="margin-top:6px">${T.gcName?`Track folder: <b>${T.tr.name}</b>${T.tr.sure?'':' <span style="color:var(--amb)">(guessed name. Save a setup at this track in AC EVO once and Rescan)</span>'}<br>Starts from: <b>${T.built?'⚡ built-in stock default (automatic)':!T.tpl?'<span style="color:var(--amb)">no save for this car yet</span>':T.tpl?T.tpl.tr+' / '+T.tpl.name:'—'}</b>${T.built?' <span style="color:var(--dim)">(save the game&#39;s Default Setup as "default" once for exact car scaling)</span>':''}${T.tpl&&!T.built&&!/default/i.test(T.tpl.name)?' <span style="color:var(--dim)">(tip: save the game\'s Default Setup as "default" for best scaling)</span>':''}`:''}</div>`:''}
+   ${LINK.ok&&T.gcName&&!T.tpl?`<div class="disc" style="margin-top:8px;color:var(--amb)">First time for this car: in AC EVO open the <b>${T.car.name}</b> → Setup → <b>Default Setup</b> → <b>Save</b> (name it <i>default</i>), then click Rescan. The app needs one real save per car so the file matches that car's physics.</div>`:''}
+   <div style="display:flex;gap:6px;margin-top:10px">
+     <button class="btn red" id="linkSend" style="flex:1;line-height:1.25">Send to AC EVO<br><small style="font:600 11px var(--bd);letter-spacing:0;text-transform:none;opacity:.9">${T.car.name} · ${T.tr.name} · ${st.session==='quali'?'Quali':'Race'} ${st.wet?'Wet':'Dry'}</small></button>
+     <button class="btn" id="linkConn">${LINK.dir?'Rescan':'Connect'}</button>
+   </div>
+   <div style="display:flex;gap:6px;margin-top:6px">
+     <button class="btn sm" id="linkDl" style="flex:1">Download .carsetup</button>
+     <button class="btn sm" id="linkMk" style="flex:1" ${LINK.dir?'':'disabled'}>Create car folders</button>
+     <label class="btn sm" style="flex:1;text-align:center">Use template…<input type="file" id="linkTpl" accept=".carsetup" hidden></label>
+   </div>
+   <div class="log" id="linkLog"></div>`;
+  $('linkSend').onclick=linkSend; $('linkDl').onclick=linkDownload;
+  $('linkMk').onclick=async()=>{ const n=await linkMakeFolders(); toast(n?n+' car folders ready':'Connect the folder first'); };
+  $('linkConn').onclick=async()=>{ if(!LINK.dir) return linkConnect(); if(await linkPerm(true)) await linkScan(); toast('Rescanned'); };
+  $('linkTpl').onchange=e=>{ if(e.target.files[0]) linkTemplateFile(e.target.files[0]); };
+  const sel=$('linkCar'); if(sel) sel.onchange=()=>{ store.carMap=store.carMap||{}; if(sel.value) store.carMap[getCar().id]=sel.value; else delete store.carMap[getCar().id]; save(); drawLink(); render(); };
+}
+(async()=>{ if(FS_OK){ try{ LINK.dir=await idbGet('dir')||null; }catch(e){} } await linkScan(); })();
+
+/* help guide */
+const showHelp=v=>{ $('autoList').innerHTML=CARS.filter(c=>BUILTIN_TPL[c.id]).map(c=>`<li>${c.name}</li>`).join(''); $('help').classList.toggle('on',v); };
+$('helpBtn').onclick=()=>showHelp(true); $('helpX').onclick=$('helpGo').onclick=()=>{showHelp(false);store.seenHelp=1;save();};
+$('help').onclick=e=>{ if(e.target.id==='help'){showHelp(false);store.seenHelp=1;save();} };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') showHelp(false); });
+if(!store.seenHelp) showHelp(true);
+/* boot */
+syncInputs(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+APEX // EVO SETUP HUB - HOW TO USE
+==================================
+
+Build a setup for Assetto Corsa EVO and send it straight into the game with one click.
+
+Website: https://salhala.github.io/ACE-Setups/
+
+
+WHAT YOU NEED
+-------------
+- A Windows PC with Assetto Corsa EVO installed
+- Google Chrome or Microsoft Edge
+  (Firefox and Safari can't write to folders. There, use "Download .carsetup"
+   and copy the file into the folder yourself.)
+
+
+FIRST VISIT (one time, about 2 minutes)
+---------------------------------------
+1. Open the website in Chrome or Edge, on the PC where AC EVO is installed.
+2. The "How to use" guide opens. Click "Got it, let's build".
+3. Bookmark the page (Ctrl + D).
+4. In the "AC EVO link" panel on the right, click "Connect".
+5. In the folder picker, go to:
+      This PC > Local Disk (C:) > Users > (your name) > Saved Games > ACE
+   Select the folder "Car Setups" and click "Select Folder".
+6. The browser asks if the site may edit files. Click "Edit files" / "Allow".
+7. The panel says "Connected". A folder is created for every car.
+
+
+SENDING A SETUP
+---------------
+1. On the left, pick the car, track, Race or Qualifying, race length, and Dry or Wet.
+   Or type it in the top bar, e.g.  Ferrari 296 GT3 Spa 30 min race
+2. Check the red button shows the right car and track, e.g.
+      Send to AC EVO - Ferrari 296 GT3 - Circuit de Spa Francorchamps - Race Dry
+3. Click it. A green tick confirms where the file was written.
+
+
+LOADING IT IN AC EVO
+--------------------
+1. Start a session with THE SAME CAR at THE SAME TRACK.
+2. In the pits, go to Setup > Load/Save.
+3. Pick the setup that starts with "APEX", e.g.  APEX Race Dry
+4. Drive 3-4 laps. If the car understeers, oversteers or locks up, click the
+   matching button in the "Handling fixer", send again and reload.
+
+If the game was already on the setup screen, go back and open it again so the
+new file shows up.
+
+
+CARS THAT SEND AUTOMATICALLY (marked with a lightning bolt in the car list)
+----------------------------------------------------------------------------
+These work straight away, no extra steps:
+  - BMW M4 GT3 Evo
+  - Ferrari 296 GT3
+  - Audi R8 LMS GT3 Evo II
+  - Porsche 911 GT3 R Rennsport (992)
+  - Maserati GT2
+  - Mercedes-AMG GT2
+  - Audi R8 LMS GT4 Evo
+  - Porsche 911 GT3 Cup (992)
+  - Lamborghini Huracan Super Trofeo Evo 2
+
+
+ADDING ANY OTHER CAR (one time per car)
+---------------------------------------
+Every other car needs one save from the game first, so the website can build
+setups that match that car's physics. You only do this once per car. After
+that it works at every track.
+
+1. Start AC EVO and pick the car (any track; Practice is quickest).
+2. In the pits, open Setup.
+3. Click "Default Setup" at the bottom of the screen.
+4. Click Load/Save > Save and name it:  default
+   (Don't change any settings before saving.)
+5. On the website, select the same car and click "Rescan".
+6. The panel now says "Starts from: ... / default". Click "Send to AC EVO".
+
+
+IMPORTANT
+---------
+- Don't move or rename the car folders inside "Car Setups".
+- Never copy a setup file from one car into another car's folder. Setup files
+  carry car-specific data, and loading one in the wrong car can crash the game.
+- The website never deletes your own setups. It only writes files whose names
+  start with "APEX". Sending again with the same choices replaces that file.
+- Caster and bumpstop range are not sent yet. Set them by hand in the game if
+  you want them changed.
+
+
+EVERY VISIT AFTER THE FIRST
+---------------------------
+1. Open your bookmark. You always get the newest version automatically.
+2. If the browser asks for folder permission again, click "Allow".
+   (If Chrome offers "Allow on every visit", choose that.)
+3. Pick car and track, click Send, load it in the game.
+
+
+TROUBLESHOOTING
+---------------
+- "First time for this car" message:
+    Follow "Adding any other car" above.
+- Setup doesn't appear in the game:
+    Make sure you're in the same car AND track shown on the Send button, then
+    re-open the setup screen.
+- The game crashed when loading a setup:
+    Delete that "APEX ..." file from the car's folder, make sure the car has its
+    own "default" save, click Rescan and send again.
+- Something broke after a game update:
+    AC EVO is in Early Access and the setup format can change. Tell the person
+    who shared this site, and include a screenshot plus the newest log file from
+    Saved Games\ACE\Logs.
+
+
+PRIVACY
+-------
+Everything runs in your own browser. Your folder access, garage, settings and
+API key stay on your PC. Nothing is uploaded, except when you use the optional
+AI engineer (that request goes to Anthropic with your own API key).
