@@ -112,8 +112,32 @@ TROUBLESHOOTING
     Saved Games\ACE\Logs.
 
 
+LIVE TELEMETRY (optional)
+-------------------------
+A separate free program shows your car's data live while you drive, saves
+every lap, and suggests setup changes based on how the car behaved.
+
+1. Install Python from https://www.python.org/downloads/
+   (on the first install screen, tick "Add python.exe to PATH").
+2. Download APEX-EVO-Telemetry.zip:
+      https://salhala.github.io/ACE-Setups/APEX-EVO-Telemetry.zip
+   (or click "Get telemetry" at the top of the website).
+3. Right-click the zip > Extract All.
+4. In the extracted folder, double-click "Start Telemetry.bat".
+   The dashboard opens in your browser. Leave the black window open.
+5. Start AC EVO and drive. The dashboard connects by itself.
+   Next time, "Live telemetry" at the top of the website opens the dashboard
+   (the program must be running).
+
+Tabs: Live (everything in real time), Laps (compare any two laps), Setup
+analysis (suggested changes, e.g. camber, pressures, ARB, brake bias), Raw data.
+Laps are saved in the "sessions" folder next to the program.
+Windows may warn about running a downloaded .bat file: click "More info" >
+"Run anyway". It only starts the Python program next to it.
+
 PRIVACY
 -------
 Everything runs in your own browser. Your folder access, garage, settings and
-API key stay on your PC. Nothing is uploaded, except when you use the optional
+API key stay on your PC. The telemetry program only talks to your own PC.
+Nothing is uploaded, except when you use the optional
 AI engineer (that request goes to Anthropic with your own API key).

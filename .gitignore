@@ -1,0 +1,3 @@
+telemetry/sessions/
+telemetry/probe_snapshot_*.json
+__pycache__/
