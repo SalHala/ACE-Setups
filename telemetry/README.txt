@@ -36,6 +36,11 @@ THE FIVE TABS
                     - setup suggestions from patterns across corners (slow vs fast), tyres, ride height
                     - an "optimal lap" built from your best version of each corner this session
                   Spins and offs (over 2.5 s lost in one corner) are flagged and left out of the advice.
+                  The page also has: a track map coloured by where you gain and lose time, with corner
+                  bubbles; a replay that races your lap against a ghost of your best (space bar to
+                  play, 1x-16x, scrub bar); a gap-to-best graph around the lap (hover to scrub);
+                  sector times (violet = session best); a pace score; and a close-up of any corner
+                  with speed, throttle and brake against your best.
   Laps            Every lap is saved automatically. Click a lap to see it; click REF on another lap
                   to compare: speed, time delta, throttle/brake, steering and gear by distance, plus
                   a map showing where you gain or lose speed. Scroll to zoom, drag to pan.

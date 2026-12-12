@@ -149,32 +149,74 @@ input[type=number]{background:#0a0e12;border:1px solid var(--line2);border-radiu
 .note{font-size:12px;color:var(--dim);line-height:1.5}
 
 /* LAP REPORT */
-.rp{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;height:100%}
-.rphead{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
-.rphead .big{font:700 34px/1 var(--hd)} .rphead .lbl{font:600 11px var(--hd);letter-spacing:1.5px;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
-.verdict{margin-top:10px;font-size:15px;line-height:1.5}
-.cbars{display:grid;grid-template-columns:44px 1fr 64px;gap:5px 10px;align-items:center;font-size:12.5px}
-.cbars .nm{font:700 13px var(--hd);letter-spacing:1px;cursor:pointer}
-.cbars .trk{position:relative;height:16px;background:#0a0e12;border-radius:4px;cursor:pointer}
+.rp{display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px;height:100%}
+#rpOut>*{flex:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes glowRed{0%,100%{text-shadow:none}50%{text-shadow:0 0 10px rgba(255,45,61,.9)}}
+@keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+.anim{animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.04) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 2.4s ease-out .3s 1 both}
+.ring{width:122px;height:122px;position:relative;flex:none}
+.ring svg{transform:rotate(-90deg)} .ring circle{fill:none;stroke-width:10}
+.ring .bg{stroke:#18202a} .ring .fg{stroke-linecap:round;transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px currentColor)}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 28px/1 var(--hd)}
+.ring .val small{font:600 10px var(--hd);letter-spacing:2px;color:var(--mut);margin-top:4px}
+.nums{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-end}
+.nums .lbl{font:600 11px var(--hd);letter-spacing:1.5px;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+.nums .big{font:700 36px/1 var(--hd)}
+.verdict{margin-top:12px;font-size:15px;line-height:1.5}
+.secs{display:grid;grid-template-columns:repeat(3,112px);gap:8px}
+.sec{background:#0a0e12;border:1px solid var(--line);border-radius:9px;padding:9px 11px 11px;position:relative;overflow:hidden}
+.sec span{display:block;font:600 10px var(--hd);letter-spacing:1.5px;color:var(--mut)}
+.sec b{display:block;font:700 17px var(--mono);margin-top:2px} .sec em{font:500 11.5px var(--mono);font-style:normal;color:var(--mut)}
+.sec i{position:absolute;left:0;bottom:0;height:3px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.sec.pb b{color:var(--vio)} .sec.pb i{background:var(--vio)} .sec.up b{color:var(--grn)} .sec.up i{background:var(--grn)} .sec.dn b{color:var(--amb)} .sec.dn i{background:var(--amb)}
+.rprow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr);gap:12px}
+.rprow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.trackcv{height:460px;flex:none}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ctrl select{width:auto}
+.ctrl input[type=range]{flex:1;accent-color:var(--cyan)}
+.readout{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.readout div{background:#0a0e12;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.readout span{display:block;font:600 10px var(--hd);letter-spacing:1.5px;color:var(--mut);text-transform:uppercase}
+.readout b{font:700 17px var(--mono)}
+.cbars{display:grid;grid-template-columns:44px 1fr 64px;gap:6px 10px;align-items:center;font-size:12.5px}
+.cbars .nm{font:700 13px var(--hd);letter-spacing:1px;cursor:pointer;transition:color .2s}
+.cbars .nm.worst{color:var(--red);animation:glowRed 1.6s ease-in-out 1.2s 3}
+.cbars .trk{position:relative;height:18px;background:#0a0e12;border-radius:4px;cursor:pointer;transition:background .2s}
+.cbars .trk:hover{background:#111820}
 .cbars .trk:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line2)}
-.cbars .trk i{position:absolute;top:2px;bottom:2px;border-radius:3px}
-.cbars .v{font-family:var(--mono);text-align:right}
-.cbars .sel .nm,.cbars .nm.sel{color:var(--cyan)}
-.tip{padding:10px 0;border-top:1px solid #161d25} .tip:first-of-type{border-top:0}
-.tip .c{font:700 13px var(--hd);letter-spacing:1px;color:var(--amb);margin-right:8px}
+.cbars .trk i{position:absolute;top:3px;bottom:3px;border-radius:3px;left:50%;width:0;transition:left .9s cubic-bezier(.2,.8,.2,1),width .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(300ms + var(--i)*55ms)}
+.cbars .v{font-family:var(--mono);text-align:right;opacity:0;transition:opacity .5s;transition-delay:calc(500ms + var(--i)*55ms)}
+.cbars.go .v{opacity:1}
+.cbars .nm.sel{color:var(--cyan)} .cbars .trk.sel{background:rgba(39,211,255,.10);box-shadow:inset 0 0 0 1px rgba(39,211,255,.35)}
+.tip{padding:10px 0;border-top:1px solid #161d25;animation:fadeUp .5s both;animation-delay:calc(400ms + var(--i,0)*90ms)} .tip:first-of-type{border-top:0}
+.tip .c{font:700 13px var(--hd);letter-spacing:1px;color:var(--amb);margin-right:8px;cursor:pointer}
 .tip .more{color:var(--mut);font-size:12.5px;margin:4px 0 0 18px}
+.rprow2 .rec{animation:fadeUp .5s both;animation-delay:calc(500ms + var(--i,0)*90ms)}
+.focus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;align-items:start}
+.focus .cv{height:260px;flex:none}
+.focus .fnotes{margin-top:10px;font-size:12.5px;color:var(--mut)} .focus .fnotes div{padding:3px 0}
+.fade{animation:fadeUp .45s both}
 .ctable td,.ctable th{text-align:right;white-space:nowrap} .ctable td:first-child,.ctable th:first-child{text-align:left}
-.ctable tr{cursor:pointer} .ctable tr.sel td{background:rgba(39,211,255,.08)}
+.ctable tr{cursor:pointer;transition:background .2s} .ctable tbody tr:hover td{background:#111820} .ctable tr.sel td{background:rgba(39,211,255,.08)}
 .ctable td.notes{text-align:left;white-space:normal;font-family:var(--bd);color:var(--mut);min-width:260px}
 .pos{color:var(--red)} .neg{color:var(--grn)}
-.lapitem{display:flex;justify-content:space-between;padding:7px 8px;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:12.5px}
+.lapitem{display:flex;justify-content:space-between;padding:7px 8px;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:12.5px;transition:background .15s}
 .lapitem:hover{background:#111820} .lapitem.on{background:rgba(39,211,255,.09);box-shadow:inset 3px 0 0 var(--cyan)}
-.toast{position:fixed;right:18px;bottom:18px;width:420px;z-index:50;background:linear-gradient(180deg,#121a22,#0c1117);border:1px solid var(--line2);
+.toast{position:fixed;right:18px;bottom:18px;width:430px;z-index:50;background:linear-gradient(180deg,#121a22,#0c1117);border:1px solid var(--line2);
   border-left:3px solid var(--cyan);border-radius:10px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:none}
-.toast.on{display:block}
+.toast.on{display:block;animation:slideIn .45s cubic-bezier(.2,.8,.2,1)}
 .toast h4{margin:0 0 6px;font:700 14px var(--hd);letter-spacing:1.5px;text-transform:uppercase;display:flex;gap:8px;align-items:center}
 .toast .x{margin-left:auto;cursor:pointer;color:var(--mut);font-size:16px}
 .toast .tl{font-size:12.5px;color:var(--mut);margin-top:4px}
+.toast .bar{height:3px;background:var(--cyan);margin:10px -14px -12px;border-radius:0 0 8px 0;transform-origin:left;animation:shrink 30s linear both}
+@keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (max-width:1400px){.hero{grid-template-columns:auto minmax(0,1fr)}.secs{grid-column:1/-1}.rprow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){.anim,.tip,.rprow2 .rec,.fade,.toast.on,.hero:before{animation:none}.cbars .trk i,.ring .fg,.sec i,.cbars .v{transition:none}}
 
 /* RAW */
 .raw{display:flex;flex-direction:column;gap:12px;height:100%}
@@ -379,7 +421,7 @@ input[type=number]{background:#0a0e12;border:1px solid var(--line2);border-radiu
 </section>
 </main>
 <div class="toast" id="toast"><h4><span id="toastT">Lap report</span><span class="x" id="toastX">×</span></h4><div id="toastB"></div>
-  <div style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="toastOpen">Open full report</button></div></div>
+  <div style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="toastOpen">Open full report</button></div><div class="bar" id="toastBar"></div></div>
 
 <script>
 'use strict';
@@ -853,6 +895,11 @@ function renderAnalysis(){
 /* ---------------- lap report ---------------- */
 let rpSid = null, rpN = null, rpRep = null, rpSel = null, toastTimer = null;
 const repCache = new Map();
+const RP = {t0:0, selT0:0, play:false, T:0, Tmax:0, speed:4, hoverD:null, curD:null, geo:null, labels:[], delta:[], rate:[], dlo:0, dhi:0};
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = x => 1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const hexRGB = h => { const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; };
+const rgba = (h,a) => { const [r,g,b]=hexRGB(h); return `rgba(${r},${g},${b},${a})`; };
 $('rpSess').onchange = e => { rpSid = e.target.value; rpN = null; renderRpLaps(); };
 $('rpFollow').checked = SET.follow !== false;
 $('rpFollow').onchange = e => { SET.follow = e.target.checked; saveSet(); };
@@ -871,63 +918,163 @@ function renderRpLaps(){
 $('rpLaps').onclick = e => { const it=e.target.closest('.lapitem'); if (!it) return; rpN=+it.dataset.n; rpSel=null; renderRpLaps(); };
 function repURL(sid, n){ const q = ['psiLo','psiHi','spLo','spHi','tLo','tHi'].map(k=>k+'='+SET[k]).join('&'); return `/api/report?s=${encodeURIComponent(sid)}&n=${n}&${q}`; }
 async function fetchReport(sid, n){
-  const k = sid+'#'+n+'#'+repURL(sid,n); if (repCache.has(k)) return repCache.get(k);
-  const r = await getJSON(repURL(sid, n)); repCache.set(k, r); return r;
+  const k = repURL(sid,n); if (repCache.has(k)) return repCache.get(k);
+  const r = await getJSON(k); repCache.set(k, r); return r;
 }
 async function loadReport(){
   if (!rpSid || rpN==null) return;
   const sid=rpSid, n=rpN;
-  try { const r = await fetchReport(sid, n); if (sid===rpSid && n===rpN){ rpRep=r; renderReport(); } }
+  try { const r = await fetchReport(sid, n); if (sid===rpSid && n===rpN && r!==rpRep){ rpRep=r; renderReport(); } }
   catch(e){ $('rpOut').innerHTML = `<div class="card empty">Couldn't load the report (${esc(e.message)}).</div>`; }
 }
 const sgn = (x,dp=2) => (x>=0?'+':'−')+Math.abs(x).toFixed(dp);
 const dcls = x => x>0.02?'pos':x<-0.02?'neg':'';
+function countUp(el, to, fmt, dur=1200){
+  if (!el) return; if (reduceMotion){ el.textContent=fmt(to); return; }
+  const t0=performance.now();
+  const step = now => { const k=ease((now-t0)/dur); el.textContent=fmt(to*k); if (k<1 && el.isConnected) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
 function renderReport(){
   const R = rpRep, box = $('rpOut');
   if (!R) return;
-  if (R.error){ box.innerHTML = `<div class="card"><h3>Lap ${R.lap}</h3><div class="verdict">${esc(R.error)}</div></div>`; return; }
+  RP.play=false; RP.T=0; RP.hoverD=null; RP.curD=null; RP.geo=null; RP.t0=performance.now();
+  if (R.error){ box.innerHTML = `<div class="card anim"><h3>Lap ${R.lap}</h3><div class="verdict">${esc(R.error)}</div></div>`; return; }
+  const tr = R.trace, n = tr.d.length;
+  RP.delta = tr.tL.map((t,i)=>t-tr.tR[i]);
+  RP.rate = RP.delta.map((_,i)=>{ const a=Math.max(0,i-5), b=Math.min(n-1,i+5); return (RP.delta[b]-RP.delta[a])*10/Math.max(1,b-a); });
+  RP.dlo = Math.min(0, ...RP.delta); RP.dhi = Math.max(0, ...RP.delta);
+  RP.Tmax = Math.max(tr.tL[n-1], tr.tR[n-1]);
+  if (!rpSel || !R.corners.some(c=>c.id===rpSel)) rpSel = R.topLosses[0] || (R.corners[0]||{}).id || null;
+
   const ref = R.ref, d = R.deltaMs/1000;
+  const paceCol = R.isBest ? C.vio : R.pace>=99.5 ? C.grn : R.pace>=98 ? C.amb : C.red;
+  const fill = Math.max(0, Math.min(1, (R.pace-90)/10));
+  const secs = (R.sectors||[]).map(s=>{ const dd=s.lap-s.ref, pb = s.best!=null && s.lap<=s.best+0.0005;
+    const cls = pb ? 'pb' : dd<0 ? 'up' : 'dn';
+    return `<div class="sec ${cls}"><span>SECTOR ${s.n}</span><b>${s.lap.toFixed(3)}</b><em>${sgn(dd,3)}${pb?' · PB':''}</em><i data-w="100"></i></div>`; }).join('');
   const maxAbs = Math.max(0.3, ...R.corners.filter(c=>!c.incident).map(c=>Math.abs(c.delta)));
-  const bars = R.corners.map(c=>{
-    const k = Math.max(-1, Math.min(1, c.delta/maxAbs)), w = Math.abs(k)*50, left = k>0?50:50-w;
+  const worst = R.topLosses[0];
+  const bars = R.corners.map((c,k)=>{
+    const q = Math.max(-1, Math.min(1, c.delta/maxAbs)), w = Math.abs(q)*50, left = q>0?50:50-w;
     const col = c.incident ? C.vio : c.delta>0 ? C.red : C.grn;
-    return `<span class="nm${c.id===rpSel?' sel':''}" data-c="${c.id}">${c.id}</span><div class="trk" data-c="${c.id}" title="${c.type} corner at ${c.apex} m"><i style="left:${left}%;width:${w}%;background:${col}"></i></div><span class="v ${dcls(c.delta)}">${sgn(c.delta)}</span>`;
+    return `<span class="nm${c.id===worst?' worst':''}" data-c="${c.id}">${c.id}</span><div class="trk" data-c="${c.id}" title="${c.type} corner at ${c.apex} m"><i style="--i:${k};background:linear-gradient(90deg,${rgba(col,.55)},${col})" data-l="${left}" data-w="${w}"></i></div><span class="v ${dcls(c.delta)}" style="--i:${k}">${sgn(c.delta)}</span>`;
   }).join('');
-  const tips = R.driving.length ? R.driving.map(t=>`<div class="tip"><span class="c">${t.corner} ${sgn(t.loss)} s</span>${esc(t.text)}${t.more.map(m=>`<div class="more">• ${esc(m)}</div>`).join('')}</div>`).join('')
+  const tips = R.driving.length ? R.driving.map((t,k)=>`<div class="tip" style="--i:${k}"><span class="c" data-c="${t.corner}">${t.corner} ${sgn(t.loss)} s</span>${esc(t.text)}${t.more.map(m=>`<div class="more">• ${esc(m)}</div>`).join('')}</div>`).join('')
     : '<div class="tip">No clear driving losses against your reference. Nice lap.</div>';
-  const setup = recHTML(R.setup.map(s=>rec(s.level, esc(s.text), esc(s.why))));
-  const sel = rpSel && R.corners.find(c=>c.id===rpSel);
+  const setup = R.setup.length ? recHTML(R.setup.map(s=>rec(s.level, esc(s.text), esc(s.why)))).replace(/<div class="rec">/g, (()=>{ let k=0; return ()=>`<div class="rec" style="--i:${k++}">`; })())
+    : '<div class="rec"><span class="tag lo">Info</span><div class="what">Nothing to change</div></div>';
   const fmtM = v => v==null?'–':v;
   const rows = R.corners.map(c=>{ const L=c.lap, F=c.ref; const notes=[...c.driving, ...c.car];
-    return `<tr data-c="${c.id}" class="${c.id===rpSel?'sel':''}"><td><b>${c.id}</b> <span class="dim">${c.type}</span></td><td>${c.apex} m</td>
+    return `<tr data-c="${c.id}"><td><b>${c.id}</b> <span class="dim">${c.type}</span></td><td>${c.apex} m</td>
       <td class="${dcls(c.delta)}">${sgn(c.delta)}</td><td class="${dcls(c.entry)}">${sgn(c.entry)}</td><td class="${dcls(c.exit)}">${sgn(c.exit)}</td>
       <td>${Math.round(L.vmin)} / ${Math.round(F.vmin)}</td><td>${fmtM(L.brake_d)} / ${fmtM(F.brake_d)}</td><td>${fmtM(L.full_d)} / ${fmtM(F.full_d)}</td>
       <td>${Math.round(L.exit_speed)} / ${Math.round(F.exit_speed)}</td>
       <td class="notes">${notes.length?notes.map(esc).join('<br>'):'<span class="dim">–</span>'}</td></tr>`; }).join('');
+  const hasMap = tr.x.length > 0;
+
   box.innerHTML = `
-  <div class="card"><div class="rphead">
-      <div><div class="lbl">Lap ${R.lap}${R.valid?'':' · invalid'}</div><div class="big mono">${fmtLap(R.timeMs)}</div></div>
-      <div><div class="lbl">Reference · lap ${ref.lap}${ref.sameSession?'':' (earlier session)'}</div><div class="big mono" style="color:var(--vio)">${fmtLap(ref.timeMs)}</div></div>
-      <div><div class="lbl">Delta</div><div class="big mono ${dcls(d)}">${sgn(d,3)}</div></div>
-      ${R.optimal?`<div><div class="lbl">Optimal lap (best corners)</div><div class="big mono" style="color:var(--amb)">${fmtLap(R.optimal.timeMs)}</div></div>`:''}
-    </div><div class="verdict">${esc(R.verdict)}</div></div>
-  <div class="angrid">
-    <div class="card"><h3>Where the time went <span class="r">per corner, vs reference</span></h3><div class="cbars" id="rpBars">${bars}</div>
-      <div class="note" style="margin-top:8px"><span style="color:var(--red)">Red</span> = time lost, <span style="color:var(--grn)">green</span> = gained${R.corners.some(c=>c.incident)?', <span style="color:var(--vio)">violet</span> = incident (off scale)':''}. Click a corner for detail.</div></div>
-    <div class="card"><h3>Driving: where to find time</h3>${tips}</div>
-    <div class="card" style="grid-column:1/-1"><h3>Setup suggestions <span class="r">change one thing at a time</span></h3>${setup||'<div class="rec"><span class="tag lo">Info</span><div class="what">Nothing to change</div></div>'}</div>
-    ${sel?`<div class="card" style="grid-column:1/-1"><h3>${sel.id} detail <span class="r">${sel.type} corner · ${sel.from}–${sel.to} m</span></h3>${cornerDetail(sel)}</div>`:''}
-    <div class="card" style="grid-column:1/-1"><h3>All corners <span class="r">lap / reference</span></h3><div class="scroll"><table class="ctable">
-      <thead><tr><th>Corner</th><th>Apex</th><th>Delta</th><th>Entry</th><th>Exit</th><th>Min km/h</th><th>Brake @ m</th><th>Full thr @ m</th><th>Exit km/h</th><th>Notes</th></tr></thead><tbody id="rpRows">${rows}</tbody></table></div></div>
-  </div>`;
-  const pick = e => { const t=e.target.closest('[data-c]'); if (!t) return; rpSel = rpSel===t.dataset.c?null:t.dataset.c; renderReport(); };
-  $('rpBars').onclick = pick; $('rpRows').onclick = pick;
+  <div class="card hero anim" style="--i:0">
+    <div class="ring"><svg width="122" height="122"><circle class="bg" cx="61" cy="61" r="52"/><circle class="fg" id="rpRingFg" cx="61" cy="61" r="52" stroke="${paceCol}" style="color:${paceCol}" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="val"><span id="rpPace" style="color:${paceCol}">0.0</span><small>PACE %</small></div></div>
+    <div>
+      <div class="nums">
+        <div><div class="lbl">Lap ${R.lap}${R.valid?'':' · invalid'}</div><div class="big mono" id="rpTime">–</div></div>
+        <div><div class="lbl">Best · lap ${ref.lap}${ref.sameSession?'':' (earlier session)'}</div><div class="big mono" style="color:var(--vio)">${fmtLap(ref.timeMs)}</div></div>
+        <div><div class="lbl">Delta</div><div class="big mono ${dcls(d)}" id="rpDelta">+0.000</div></div>
+        ${R.optimal?`<div><div class="lbl">Optimal (best corners)</div><div class="big mono" style="color:var(--amb)">${fmtLap(R.optimal.timeMs)}</div></div>`:''}
+      </div>
+      <div class="verdict">${esc(R.verdict)}</div>
+    </div>
+    <div class="secs">${secs}</div>
+  </div>
+  <div class="rprow">
+    <div class="card anim" style="--i:1;display:flex;flex-direction:column">
+      <h3>Track <span class="r legend"><span><i style="background:var(--grn)"></i>Gaining</span><span><i style="background:var(--red)"></i>Losing</span><span><i style="background:var(--cyan)"></i>This lap</span><span><i style="background:var(--vio)"></i>Best (ghost)</span></span></h3>
+      ${hasMap?`<div class="cv trackcv"><canvas id="rpMap"></canvas></div>
+      <div class="ctrl"><button class="btn" id="rpPlay">▶ Replay</button>
+        <select id="rpSpeed">${[1,2,4,8,16].map(x=>`<option value="${x}"${x===RP.speed?' selected':''}>${x}×</option>`).join('')}</select>
+        <input type="range" id="rpScrub" min="0" max="1000" value="0"><button class="btn" id="rpMirror">Mirror</button></div>
+      <div class="readout"><div><span>Lap time</span><b id="roT">0:00.0</b></div><div><span>Gap to best</span><b id="roGap">–</b></div><div><span>Speed · lap / best</span><b id="roV">–</b></div><div><span>Gear</span><b id="roG">–</b></div></div>
+      <div class="note" style="margin-top:8px">Press <b>Replay</b> (or the space bar) to race your best lap's ghost. Click a corner bubble to zoom in on it.</div>`
+      : '<div class="empty">This lap has no position data, so the track can\'t be drawn.</div>'}
+    </div>
+    <div class="card anim" style="--i:2"><h3>Where the time went <span class="r">per corner, vs best</span></h3><div class="cbars" id="rpBars">${bars}</div>
+      <div class="note" style="margin-top:10px"><span style="color:var(--red)">Red</span> = time lost, <span style="color:var(--grn)">green</span> = gained${R.corners.some(c=>c.incident)?', <span style="color:var(--vio)">violet</span> = incident (off scale)':''}. Click a corner for the close-up.</div></div>
+  </div>
+  <div class="card anim" style="--i:3"><h3>Gap to your best, around the lap <span class="r">line rising = losing time · hover to scrub</span></h3><div class="cv" style="height:190px;flex:none"><canvas id="rpDeltaCv"></canvas></div></div>
+  <div class="card anim" style="--i:4" id="rpFocus"></div>
+  <div class="rprow2">
+    <div class="card anim" style="--i:5"><h3>Driving: where to find time</h3>${tips}</div>
+    <div class="card anim" style="--i:6"><h3>Setup suggestions <span class="r">one change at a time</span></h3>${setup}</div>
+  </div>
+  <div class="card anim" style="--i:7"><h3>All corners <span class="r">lap / best</span></h3><div class="scroll"><table class="ctable">
+    <thead><tr><th>Corner</th><th>Apex</th><th>Delta</th><th>Entry</th><th>Exit</th><th>Min km/h</th><th>Brake @ m</th><th>Full thr @ m</th><th>Exit km/h</th><th>Notes</th></tr></thead><tbody id="rpRows">${rows}</tbody></table></div></div>`;
+
+  // Entrance animations.
+  countUp($('rpTime'), R.timeMs, v=>fmtLap(Math.max(1,v)));
+  countUp($('rpDelta'), R.deltaMs, v=>sgn(v/1000,3));
+  countUp($('rpPace'), R.pace, v=>v.toFixed(1));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const fg=$('rpRingFg'); if (fg) fg.style.strokeDashoffset = 326.7*(1-fill);
+    box.querySelectorAll('#rpBars i').forEach(i=>{ i.style.left=i.dataset.l+'%'; i.style.width=i.dataset.w+'%'; });
+    const bb=$('rpBars'); if (bb) bb.classList.add('go');
+    box.querySelectorAll('.sec i').forEach(i=>i.style.width='100%');
+  }));
+
+  // Interaction.
+  const pick = e => { const t=e.target.closest('[data-c]'); if (t) selectCorner(t.dataset.c, true); };
+  $('rpBars').onclick = pick; $('rpRows').onclick = pick; box.querySelectorAll('.tip .c').forEach(el=>el.onclick=pick);
+  if (hasMap){
+    $('rpPlay').onclick = togglePlay;
+    $('rpSpeed').onchange = e => { RP.speed = +e.target.value; };
+    $('rpScrub').oninput = e => { RP.play=false; RP.T = e.target.value/1000*RP.Tmax; $('rpPlay').textContent='▶ Replay'; };
+    $('rpMirror').onclick = () => { SET.mirror=!SET.mirror; saveSet(); RP.geo=null; };
+    $('rpMap').onclick = e => {
+      const r=e.target.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+      const hit = RP.labels.find(l=>Math.hypot(l.x-x,l.y-y)<15);
+      if (hit) return selectCorner(hit.id, false);
+      const g=RP.geo; if (!g) return; let bi=-1, bd=1e9;
+      g.P.forEach((p,i)=>{ const q=Math.hypot(p[0]-x,p[1]-y); if (q<bd){ bd=q; bi=i; } });
+      if (bd<25){ const c=cornerAt(tr.d[bi]); if (c) selectCorner(c.id, false); }
+    };
+    $('rpMap').onmousemove = e => { const r=e.target.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top;
+      e.target.style.cursor = RP.labels.some(l=>Math.hypot(l.x-x,l.y-y)<15) ? 'pointer' : 'default'; };
+  }
+  const dc=$('rpDeltaCv');
+  dc.onmousemove = e => { RP.hoverD = deltaX2D(e); };
+  dc.onmouseleave = () => { RP.hoverD = null; };
+  dc.onclick = e => { const c=cornerAt(deltaX2D(e)); if (c) selectCorner(c.id, false); };
+  updateSel();
+}
+function cornerAt(d){ const R=rpRep; if (!R || d==null) return null; return R.corners.find(c=>d>=c.from && d<=c.to) || null; }
+function selectCorner(id, scroll){
+  rpSel = id; updateSel();
+  if (scroll){ const f=$('rpFocus'); if (f) f.scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'nearest'}); }
+}
+function updateSel(){
+  const R=rpRep; if (!R || R.error) return;
+  document.querySelectorAll('#rpBars [data-c]').forEach(e=>e.classList.toggle('sel', e.dataset.c===rpSel));
+  document.querySelectorAll('#rpRows tr').forEach(e=>e.classList.toggle('sel', e.dataset.c===rpSel));
+  const c = R.corners.find(x=>x.id===rpSel), f=$('rpFocus');
+  if (!c){ f.style.display='none'; return; }
+  f.style.display='';
+  RP.selT0 = performance.now();
+  const notes = [...c.driving.map(t=>`<div>🏁 ${esc(t)}</div>`), ...c.car.map(t=>`<div>🔧 ${esc(t)}</div>`)].join('');
+  f.innerHTML = `<h3>${c.id} close-up <span class="r">${c.type} corner · ${c.from}–${c.to} m · <b class="${dcls(c.delta)}" style="font-family:var(--mono)">${sgn(c.delta)} s</b></span></h3>
+    <div class="focus fade"><div>${cornerDetail(c)}${notes?`<div class="fnotes">${notes}</div>`:''}</div>
+      <div><div class="legend" style="margin-bottom:6px"><span><i style="background:var(--cyan)"></i>This lap</span><span><i style="background:var(--vio)"></i>Best</span><span><i style="background:var(--grn)"></i>Throttle</span><span><i style="background:var(--red)"></i>Brake</span></div>
+      <div class="cv"><canvas id="rpCornerCv"></canvas></div></div></div>`;
+  const cc=$('rpCornerCv');
+  cc.onmousemove = e => { const r=e.target.getBoundingClientRect(); const k=(e.clientX-r.left-CPAD.l)/(r.width-CPAD.l-CPAD.r); RP.hoverD = c.from + Math.max(0,Math.min(1,k))*(c.to-c.from); };
+  cc.onmouseleave = () => { RP.hoverD=null; };
 }
 function cornerDetail(c){
   const L=c.lap, F=c.ref, row=(lab,a,b,u='',better)=>{ const cl = (a==null||b==null||better==null)?'':(better(a,b)?'neg':(a===b?'':'pos'));
     return `<span>${lab}</span><b class="${cl}">${a??'–'}${a!=null?u:''}</b><b style="color:var(--vio)">${b??'–'}${b!=null?u:''}</b>`; };
   const hi=(a,b)=>a>=b, lo=(a,b)=>a<=b;
-  return `<div class="wheelgrid" style="grid-template-columns:auto 1fr 1fr;max-width:520px"><span></span><span class="h">This lap</span><span class="h">Reference</span>
+  return `<div class="wheelgrid" style="grid-template-columns:auto 1fr 1fr"><span></span><span class="h">This lap</span><span class="h">Best</span>
     ${row('Speed before braking',L.vmax_in,F.vmax_in,' km/h',hi)}${row('Brake point',L.brake_d,F.brake_d,' m',hi)}
     ${row('Peak brake',L.brake_peak!=null?Math.round(L.brake_peak*100):null,F.brake_peak!=null?Math.round(F.brake_peak*100):null,' %',hi)}
     ${row('Trail braking',L.trail_m,F.trail_m,' m',hi)}${row('Minimum speed',L.vmin,F.vmin,' km/h',hi)}${row('Gear at apex',L.gear,F.gear,'',null)}
@@ -936,6 +1083,180 @@ function cornerDetail(c){
     ${L.bal?row('Balance mid (F−R slip)',L.bal.mid,F.bal&&F.bal.mid,'°',null):''}
   </div><div class="note" style="margin-top:8px">Time: entry ${sgn(c.entry)} s (braking point to apex), exit ${sgn(c.exit)} s (apex to the next braking point).</div>`;
 }
+
+/* --- replay --- */
+function togglePlay(){
+  if (!rpRep || rpRep.error) return;
+  if (!RP.play && RP.T >= RP.Tmax-0.01) RP.T = 0;
+  RP.play = !RP.play;
+  const b=$('rpPlay'); if (b) b.textContent = RP.play ? '❚❚ Pause' : '▶ Replay';
+}
+window.addEventListener('keydown', e => {
+  if (view!=='report' || e.code!=='Space' || /INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) return;
+  e.preventDefault(); togglePlay();
+});
+function idxAtT(a, T){ let lo=0, hi=a.length-1; if (T<=a[0]) return [0,0]; if (T>=a[hi]) return [hi,0];
+  while (hi-lo>1){ const m=(lo+hi)>>1; if (a[m]<=T) lo=m; else hi=m; } return [lo, (T-a[lo])/((a[lo+1]-a[lo])||1)]; }
+function dIdx(d){ const tr=rpRep.trace, st=(tr.d[1]-tr.d[0])||4; return Math.max(0, Math.min(tr.d.length-1, Math.round(d/st))); }
+function lerpP(P, i, f){ const a=P[i], b=P[Math.min(P.length-1,i+1)]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f]; }
+
+/* --- track map --- */
+const GREY=[58,71,86], RED=hexRGB(C.red), GRN=hexRGB(C.grn);
+function rateCol(r){ const k=Math.min(1,Math.abs(r)/0.035), t=r>0?RED:GRN; return `rgb(${GREY.map((g,j)=>Math.round(g+(t[j]-g)*k)).join(',')})`; }
+function mapGeo(w,h){
+  const tr=rpRep.trace, key=w+'x'+h+'|'+SET.mirror;
+  if (RP.geo && RP.geo.key===key) return RP.geo;
+  const pts=tr.x.map((x,i)=>[x,tr.z[i]]), T=fitPts(pts,w,h,34,SET.mirror), P=pts.map(T);
+  let cx=0, cy=0; for (const p of P){ cx+=p[0]; cy+=p[1]; } cx/=P.length; cy/=P.length;
+  return RP.geo = {key, P, cx, cy};
+}
+function strokeRange(ctx, P, a, b){ ctx.beginPath(); ctx.moveTo(P[a][0],P[a][1]); for (let i=a+1;i<=b;i++){ if (Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])>60) ctx.moveTo(P[i][0],P[i][1]); else ctx.lineTo(P[i][0],P[i][1]); } ctx.stroke(); }
+function drawTrack(now){
+  const R=rpRep, tr=R.trace, cv=$('rpMap'); if (!cv || !cv.offsetParent) return;
+  const {ctx,w,h} = setupCanvas(cv); ctx.clearRect(0,0,w,h);
+  const G=mapGeo(w,h), P=G.P, n=P.length; if (n<3) return;
+  const prog = reduceMotion?1:ease((now-RP.t0-150)/1500), upto=Math.max(1,Math.floor((n-1)*prog));
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle='#1d2631'; ctx.lineWidth=17; strokeRange(ctx,P,0,upto);
+  ctx.strokeStyle='#0a0e13'; ctx.lineWidth=12; strokeRange(ctx,P,0,upto);
+  const c = R.corners.find(x=>x.id===rpSel);
+  if (c && prog>0.98){ const pulse=.5+.5*Math.sin(now/260); ctx.strokeStyle=rgba(C.cyan,.12+.22*pulse); ctx.lineWidth=20+4*pulse; strokeRange(ctx,P,dIdx(c.from),dIdx(c.to)); }
+  ctx.lineWidth=5;
+  for (let i=1;i<=upto;i++){ if (Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])>60) continue;
+    ctx.strokeStyle=rateCol(RP.rate[i]); ctx.beginPath(); ctx.moveTo(P[i-1][0],P[i-1][1]); ctx.lineTo(P[i][0],P[i][1]); ctx.stroke(); }
+  // Drawing head while the track builds.
+  if (prog<1){ const p=P[upto]; ctx.fillStyle='#fff'; ctx.shadowColor=C.cyan; ctx.shadowBlur=18; ctx.beginPath(); ctx.arc(p[0],p[1],4,0,7); ctx.fill(); ctx.shadowBlur=0; }
+  // Start / finish line.
+  { const a=P[0], b=P[3]||P[1], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
+    ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.lineCap='butt'; ctx.beginPath(); ctx.moveTo(a[0]-nx*11,a[1]-ny*11); ctx.lineTo(a[0]+nx*11,a[1]+ny*11); ctx.stroke(); ctx.lineCap='round'; }
+  // Corner bubbles.
+  RP.labels = [];
+  const la = reduceMotion?1:ease((now-RP.t0-1300)/600);
+  if (la>0){
+    ctx.globalAlpha = la; ctx.font='700 10px Rajdhani, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    for (const k of R.corners){
+      const p=P[dIdx(k.apex)]; let vx=p[0]-G.cx, vy=p[1]-G.cy; const L=Math.hypot(vx,vy)||1; vx/=L; vy/=L;
+      const x=p[0]+vx*22, y=p[1]+vy*22, sel=k.id===rpSel;
+      const col = k.incident ? C.vio : k.delta>0.08 ? C.red : k.delta<-0.08 ? C.grn : '#2a3542';
+      const r = (sel?13:11) * (reduceMotion?1:0.6+0.4*ease((now-RP.t0-1300)/450));
+      ctx.strokeStyle=rgba('#ffffff',.18); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(x,y); ctx.stroke();
+      ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+      if (sel){ ctx.strokeStyle=C.cyan; ctx.lineWidth=2; ctx.stroke(); }
+      ctx.fillStyle='#fff'; ctx.fillText(k.id, x, y+0.5);
+      RP.labels.push({id:k.id, x, y});
+    }
+    ctx.globalAlpha = 1;
+  }
+  // Cursor from hovering the charts.
+  if (RP.hoverD!=null){ const p=P[dIdx(RP.hoverD)]; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(p[0],p[1],7,0,7); ctx.stroke(); }
+  // Replay cars.
+  if (RP.play || RP.T>0){
+    const car = (tArr, col, alpha) => {
+      const [i,f]=idxAtT(tArr, RP.T), p=lerpP(P,i,f);
+      ctx.lineWidth=4;
+      for (let k=Math.max(1,i-30); k<=i; k++){ ctx.strokeStyle=rgba(col, alpha*(1-(i-k)/30)*0.8); ctx.beginPath(); ctx.moveTo(P[k-1][0],P[k-1][1]); ctx.lineTo(P[k][0],P[k][1]); ctx.stroke(); }
+      ctx.shadowColor=col; ctx.shadowBlur=18; ctx.fillStyle=rgba(col,alpha); ctx.beginPath(); ctx.arc(p[0],p[1],7,0,7); ctx.fill(); ctx.shadowBlur=0;
+      ctx.strokeStyle=rgba('#ffffff',alpha); ctx.lineWidth=1.5; ctx.stroke();
+      return i;
+    };
+    car(tr.tR, C.vio, 0.75);
+    const i = car(tr.tL, C.cyan, 1);
+    RP.curD = tr.d[i];
+  }
+}
+function updateReadout(){
+  const tr=rpRep.trace; if (!$('roT')) return;
+  const sc=$('rpScrub'); if (RP.play && sc) sc.value = Math.round(RP.T/RP.Tmax*1000);
+  if (!(RP.play || RP.T>0)) return;
+  const [iL]=idxAtT(tr.tL,RP.T), [iR]=idxAtT(tr.tR,RP.T), g=RP.delta[iL];
+  $('roT').textContent = fmtLap(Math.max(1,RP.T*1000)).replace(/(\.\d)\d\d$/,'$1');
+  $('roGap').textContent = sgn(g,2)+' s'; $('roGap').className = dcls(g);
+  $('roV').textContent = Math.round(tr.vL[iL])+' / '+Math.round(tr.vR[iR]);
+  $('roG').textContent = gearTxt(tr.gear[iL]);
+}
+
+/* --- gap graph --- */
+const DPAD = {l:46, r:12, t:20, b:18};
+function deltaX2D(e){ const r=e.target.getBoundingClientRect(), tr=rpRep.trace, len=tr.d[tr.d.length-1];
+  const k=(e.clientX-r.left-DPAD.l)/(r.width-DPAD.l-DPAD.r); return Math.max(0,Math.min(1,k))*len; }
+function drawDelta(now){
+  const R=rpRep, tr=R.trace, cv=$('rpDeltaCv'); if (!cv || !cv.offsetParent) return;
+  const {ctx,w,h}=setupCanvas(cv); ctx.clearRect(0,0,w,h);
+  const len=tr.d[tr.d.length-1]||1, span=(RP.dhi-RP.dlo)||0.1, lo=RP.dlo-span*0.12, hi=RP.dhi+span*0.12;
+  const X=d=>DPAD.l+d/len*(w-DPAD.l-DPAD.r), Y=v=>DPAD.t+(hi-v)/(hi-lo)*(h-DPAD.t-DPAD.b);
+  ctx.font='600 10px Rajdhani, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
+  R.corners.forEach((c,k)=>{ const sel=c.id===rpSel;
+    ctx.fillStyle = sel ? rgba(C.cyan,.09) : k%2 ? 'rgba(255,255,255,.018)' : 'rgba(255,255,255,0)';
+    ctx.fillRect(X(c.from), DPAD.t, X(c.to)-X(c.from), h-DPAD.t-DPAD.b);
+    ctx.fillStyle = sel ? C.cyan : C.dim; ctx.fillText(c.id, X(c.apex), 4); });
+  ctx.strokeStyle=C.line2; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(DPAD.l,Y(0)); ctx.lineTo(w-DPAD.r,Y(0)); ctx.stroke();
+  ctx.fillStyle=C.mut; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.font='500 10px JetBrains Mono, monospace';
+  for (const v of [RP.dhi, 0, RP.dlo]) if (v===0 || Math.abs(v)>0.05) ctx.fillText(sgn(v,2), DPAD.l-6, Y(v));
+  const prog = reduceMotion?1:ease((now-RP.t0-300)/1600), upto=Math.max(1,Math.floor((tr.d.length-1)*prog));
+  const path = () => { ctx.beginPath(); ctx.moveTo(X(tr.d[0]),Y(0)); for (let i=0;i<=upto;i++) ctx.lineTo(X(tr.d[i]),Y(RP.delta[i])); ctx.lineTo(X(tr.d[upto]),Y(0)); ctx.closePath(); };
+  ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,Y(0)); ctx.clip(); path(); ctx.fillStyle=rgba(C.red,.18); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(0,Y(0),w,h); ctx.clip(); path(); ctx.fillStyle=rgba(C.grn,.16); ctx.fill(); ctx.restore();
+  ctx.strokeStyle='#e6edf3'; ctx.lineWidth=1.6; ctx.beginPath();
+  for (let i=0;i<=upto;i++){ const x=X(tr.d[i]), y=Y(RP.delta[i]); i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke();
+  if (prog<1){ ctx.fillStyle='#fff'; ctx.shadowColor='#fff'; ctx.shadowBlur=12; ctx.beginPath(); ctx.arc(X(tr.d[upto]),Y(RP.delta[upto]),3.5,0,7); ctx.fill(); ctx.shadowBlur=0; }
+  const cd = RP.hoverD!=null ? RP.hoverD : (RP.play||RP.T>0) ? RP.curD : null;
+  if (cd!=null){ const i=dIdx(cd), x=X(tr.d[i]), v=RP.delta[i];
+    ctx.strokeStyle=rgba('#ffffff',.5); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,DPAD.t); ctx.lineTo(x,h-DPAD.b); ctx.stroke();
+    ctx.fillStyle=v>0?C.red:C.grn; ctx.beginPath(); ctx.arc(x,Y(v),4,0,7); ctx.fill();
+    ctx.fillStyle='#e6edf3'; ctx.textAlign = x>w-90?'right':'left'; ctx.font='700 11px JetBrains Mono, monospace';
+    ctx.fillText(`${sgn(v,2)} s · ${Math.round(tr.d[i])} m`, x+(x>w-90?-8:8), DPAD.t+10); }
+}
+
+/* --- corner close-up --- */
+const CPAD = {l:40, r:10, t:10, b:18};
+function drawCorner(now){
+  const R=rpRep, tr=R.trace, cv=$('rpCornerCv'); if (!cv || !cv.offsetParent) return;
+  const c=R.corners.find(x=>x.id===rpSel); if (!c) return;
+  const {ctx,w,h}=setupCanvas(cv); ctx.clearRect(0,0,w,h);
+  const a=dIdx(c.from), b=dIdx(c.to); if (b-a<3) return;
+  let vmin=1e9, vmax=-1e9; for (let i=a;i<=b;i++){ vmin=Math.min(vmin,tr.vL[i],tr.vR[i]); vmax=Math.max(vmax,tr.vL[i],tr.vR[i]); }
+  vmin-=8; vmax+=8;
+  const lane=26, sh=h-CPAD.t-CPAD.b-2*lane-12;
+  const X=d=>CPAD.l+(d-c.from)/((c.to-c.from)||1)*(w-CPAD.l-CPAD.r), Y=v=>CPAD.t+(vmax-v)/(vmax-vmin)*sh;
+  const thrY=CPAD.t+sh+8, brkY=thrY+lane+4;
+  ctx.font='500 10px JetBrains Mono, monospace'; ctx.fillStyle=C.dim; ctx.textAlign='right'; ctx.textBaseline='middle';
+  for (const v of [vmax-8, (vmax+vmin)/2, vmin+8]){ ctx.fillText(Math.round(v), CPAD.l-6, Y(v)); ctx.strokeStyle='rgba(255,255,255,.04)'; ctx.beginPath(); ctx.moveTo(CPAD.l,Y(v)); ctx.lineTo(w-CPAD.r,Y(v)); ctx.stroke(); }
+  ctx.textAlign='left'; ctx.font='600 10px Rajdhani, sans-serif'; ctx.fillText('THR', 4, thrY+lane/2); ctx.fillText('BRK', 4, brkY+lane/2);
+  ctx.fillStyle='#0a0e12'; ctx.fillRect(CPAD.l,thrY,w-CPAD.l-CPAD.r,lane); ctx.fillRect(CPAD.l,brkY,w-CPAD.l-CPAD.r,lane);
+  const prog = reduceMotion?1:ease((now-RP.selT0)/900), upto=a+Math.max(1,Math.floor((b-a)*prog));
+  // Apex and brake points.
+  const vline=(d,col,label)=>{ if (d==null) return; const x=X(d); ctx.strokeStyle=col; ctx.setLineDash([3,4]); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,CPAD.t); ctx.lineTo(x,brkY+lane); ctx.stroke(); ctx.setLineDash([]);
+    if (label){ ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(label, x, h-CPAD.b+4); } };
+  vline(c.apex, C.mut, 'APEX');
+  vline(c.ref.brake_d, rgba(C.vio,.8), ''); vline(c.lap.brake_d, rgba(C.cyan,.8), '');
+  const pedal=(arr, y0, col, alpha)=>{ ctx.fillStyle=rgba(col,alpha); ctx.beginPath(); ctx.moveTo(X(tr.d[a]),y0+lane);
+    for (let i=a;i<=upto;i++) ctx.lineTo(X(tr.d[i]), y0+lane-arr[i]*lane); ctx.lineTo(X(tr.d[upto]),y0+lane); ctx.closePath(); ctx.fill(); };
+  pedal(tr.gR, thrY, C.vio, .35); pedal(tr.gL, thrY, C.grn, .55);
+  pedal(tr.bR, brkY, C.vio, .35); pedal(tr.bL, brkY, C.red, .6);
+  const line=(arr,col,wd,dash)=>{ ctx.strokeStyle=col; ctx.lineWidth=wd; ctx.setLineDash(dash||[]); ctx.beginPath();
+    for (let i=a;i<=upto;i++){ const x=X(tr.d[i]), y=Y(arr[i]); i===a?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke(); ctx.setLineDash([]); };
+  line(tr.vR, C.vio, 2, [6,4]); line(tr.vL, C.cyan, 2.2);
+  // Minimum-speed markers.
+  if (prog>=1){ for (const [arr,col] of [[tr.vL,C.cyan],[tr.vR,C.vio]]){ let mi=a; for (let i=a;i<=b;i++) if (arr[i]<arr[mi]) mi=i;
+    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(X(tr.d[mi]),Y(arr[mi]),3.5,0,7); ctx.fill();
+    ctx.font='700 10px JetBrains Mono, monospace'; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(Math.round(arr[mi]), X(tr.d[mi]), Y(arr[mi])+6); } }
+  if (RP.hoverD!=null && RP.hoverD>=c.from && RP.hoverD<=c.to){ const i=dIdx(RP.hoverD), x=X(tr.d[i]);
+    ctx.strokeStyle=rgba('#ffffff',.5); ctx.beginPath(); ctx.moveTo(x,CPAD.t); ctx.lineTo(x,brkY+lane); ctx.stroke();
+    ctx.fillStyle='#e6edf3'; ctx.font='700 11px JetBrains Mono, monospace'; ctx.textAlign=x>w-120?'right':'left'; ctx.textBaseline='top';
+    ctx.fillText(`${Math.round(tr.vL[i])} / ${Math.round(tr.vR[i])} km/h`, x+(x>w-120?-6:6), CPAD.t); }
+}
+
+let rpLast = performance.now();
+function rpLoop(now){
+  const dt = Math.min(0.1, (now-rpLast)/1000); rpLast = now;
+  if (view==='report' && rpRep && !rpRep.error && rpRep.trace){
+    if (RP.play){ RP.T += dt*RP.speed; if (RP.T >= RP.Tmax){ RP.T=RP.Tmax; RP.play=false; const b=$('rpPlay'); if (b) b.textContent='▶ Replay'; } }
+    try { drawTrack(now); drawDelta(now); drawCorner(now); updateReadout(); } catch(e){ console.error(e); }
+  }
+  requestAnimationFrame(rpLoop);
+}
+requestAnimationFrame(rpLoop);
+
 async function onNewLap(sid){
   const s = SESS.find(x=>x.id===sid); if (!s || !s.laps.length) return;
   const l = s.laps[s.laps.length-1];
@@ -948,7 +1269,9 @@ async function onNewLap(sid){
   $('toastT').textContent = `Lap ${r.lap} · ${fmtLap(r.timeMs)} · ${sgn(r.deltaMs/1000,3)}`;
   $('toastB').innerHTML = `<div>${esc(r.verdict)}</div>${top}${st?`<div class="tl"><b style="color:var(--cyan)">Setup:</b> ${esc(st.text)}</div>`:''}`;
   $('toastOpen').onclick = () => { rpSid=sid; rpN=r.lap; $('rpSess').value=sid; document.querySelector('nav button[data-v="report"]').click(); renderRpLaps(); hideToast(); };
-  $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 30000);
+  const t=$('toast'); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+  const bar=$('toastBar'); bar.style.animation='none'; void bar.offsetWidth; bar.style.animation='';
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 30000);
 }
 function hideToast(){ $('toast').classList.remove('on'); }
 $('toastX').onclick = hideToast;

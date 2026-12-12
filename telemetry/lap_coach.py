@@ -576,16 +576,62 @@ def build_report(sid, n, ref=None, settings=None, root=SESSIONS_DIR):
     rep["setup"] = setup
 
     # Optimal lap from the best version of each corner over this session's timed laps.
-    rep["optimal"] = optimal_lap(sess, root, RG, corners, length)
+    rep["optimal"], sec_best = optimal_lap(sess, root, RG, corners, length)
+    rep["trace"] = make_trace(G, RG)
+    rep["sectors"] = sectors(G, RG, sec_best)
+    rep["pace"] = round(100.0 * (rlap.get("timeMs") or 1) / max(lap.get("timeMs") or 1, 1), 2)
     rep["verdict"] = verdict(rep, losses, gains)
     return rep
+
+
+TRACE_STEP = 4.0      # metres between points sent to the dashboard for the map and charts
+
+
+def make_trace(G, RG):
+    """Both laps on a common distance grid, thinned for the dashboard: map, delta graph, replay."""
+    k = max(1, int(TRACE_STEP / STEP))
+    t0, r0 = G["t"][0], RG["t"][0]
+    has_xy = RG.has("x") and any(RG["x"]) and any(RG["z"])
+    out = {"d": [], "x": [], "z": [], "tL": [], "tR": [], "vL": [], "vR": [],
+           "gL": [], "bL": [], "gR": [], "bR": [], "gear": []}
+    for i in range(0, G.n, k):
+        out["d"].append(round(G.d[i], 1))
+        if has_xy:
+            out["x"].append(round(RG["x"][i], 1))
+            out["z"].append(round(RG["z"][i], 1))
+        out["tL"].append(round(G["t"][i] - t0, 3))
+        out["tR"].append(round(RG["t"][i] - r0, 3))
+        out["vL"].append(round(G["spd"][i], 1))
+        out["vR"].append(round(RG["spd"][i], 1))
+        out["gL"].append(round(G["gas"][i], 2))
+        out["bL"].append(round(G["brk"][i], 2))
+        out["gR"].append(round(RG["gas"][i], 2))
+        out["bR"].append(round(RG["brk"][i], 2))
+        out["gear"].append(int(round(G["gear"][i])) if G.has("gear") else 0)
+    if not has_xy:
+        out["x"], out["z"] = [], []
+    return out
+
+
+def sector_bounds(n):
+    return [(0, n // 3), (n // 3, 2 * n // 3), (2 * n // 3, n - 1)]
+
+
+def sectors(G, RG, best):
+    out = []
+    for k, (a, b) in enumerate(sector_bounds(G.n)):
+        lt, rt = seg_time(G, a, b), seg_time(RG, a, b)
+        out.append({"n": k + 1, "from": round(G.d[a]), "to": round(G.d[b]), "lap": round(lt, 3), "ref": round(rt, 3),
+                    "best": round(best[k], 3) if best and best[k] is not None else None})
+    return out
 
 
 def optimal_lap(sess, root, RG, corners, length):
     laps = [l for l in sess["laps"] if timed(l)]
     if len(laps) < 2:
-        return None
+        return None, None
     best = [None] * len(corners)
+    sec = [None, None, None]
     for l in laps:
         try:
             g = Grid(read_json(lap_path(sess["id"], l["n"], root)), length)
@@ -595,11 +641,15 @@ def optimal_lap(sess, root, RG, corners, length):
             t = seg_time(g, c["a"], c["b"])
             if best[k] is None or t < best[k][0]:
                 best[k] = (t, l["n"])
+        for k, (a, b) in enumerate(sector_bounds(g.n)):
+            t = seg_time(g, a, b)
+            if sec[k] is None or t < sec[k]:
+                sec[k] = t
     if any(b is None for b in best):
-        return None
+        return None, sec
     fastest = min(l["timeMs"] for l in laps)
     ms = round(sum(b[0] for b in best) * 1000)
-    return {"timeMs": ms, "gainMs": max(0, fastest - ms), "from": {c["id"]: b[1] for c, b in zip(corners, best)}}
+    return {"timeMs": ms, "gainMs": max(0, fastest - ms), "from": {c["id"]: b[1] for c, b in zip(corners, best)}}, sec
 
 
 def verdict(rep, losses, gains):
