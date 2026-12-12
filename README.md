@@ -13,5 +13,7 @@ Everything runs in your browser. Nothing is uploaded.
 
 A free companion program shows live telemetry while you drive: inputs, tyre temps and pressures, lap delta, fuel, track map and G-force. It also records every lap, compares laps, and suggests setup changes from your data.
 
+After every lap you get a **lap report**: time lost or gained in each corner against your best lap, why (braking point, minimum speed, coasting, throttle pickup, exit speed), how the car behaved (oversteer, lock-ups, wheelspin), and which setup change to try.
+
 **Download:** [APEX-EVO-Telemetry.zip](APEX-EVO-Telemetry.zip) (Windows, needs [Python](https://www.python.org/downloads/)). Unzip it, double-click `Start Telemetry.bat`, and drive.
 Details: [telemetry/README.txt](telemetry/README.txt)

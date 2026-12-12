@@ -129,8 +129,10 @@ every lap, and suggests setup changes based on how the car behaved.
    Next time, "Live telemetry" at the top of the website opens the dashboard
    (the program must be running).
 
-Tabs: Live (everything in real time), Laps (compare any two laps), Setup
-analysis (suggested changes, e.g. camber, pressures, ARB, brake bias), Raw data.
+Tabs: Live (everything in real time), Lap report (after every lap: where you
+lost time corner by corner, why, and which setup change to try), Laps (compare
+any two laps), Setup analysis (suggested changes, e.g. camber, pressures, ARB,
+brake bias), Raw data.
 Laps are saved in the "sessions" folder next to the program.
 Windows may warn about running a downloaded .bat file: click "More info" >
 "Run anyway". It only starts the Python program next to it.

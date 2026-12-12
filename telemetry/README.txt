@@ -21,9 +21,21 @@ START
   Tip: put the dashboard on a second monitor while you drive. It only accepts connections from
   this PC, on purpose.
 
-THE FOUR TABS
+THE FIVE TABS
   Live            Speed, gear, RPM, inputs, tyre temps (outer/middle/inner), pressures, brake temps,
                   lap timing and delta, fuel, track map and G-force.
+  Lap report      After every lap a pop-up shows the lap time, the biggest time loss and the top
+                  setup change. The full report cuts the lap into corners (T1, T2 ... from braking
+                  point to the next braking point) and compares each one to your fastest valid lap
+                  with that car on that track, from any session:
+                    - time lost or gained per corner, split into entry (to the apex) and exit
+                    - why: braking point, brake pressure, trail braking, minimum speed, coasting,
+                      throttle pickup, exit speed
+                    - car behaviour per corner: oversteer (counter-steer), lock-ups, wheelspin, TC/ABS,
+                      and understeer/oversteer from slip angles
+                    - setup suggestions from patterns across corners (slow vs fast), tyres, ride height
+                    - an "optimal lap" built from your best version of each corner this session
+                  Spins and offs (over 2.5 s lost in one corner) are flagged and left out of the advice.
   Laps            Every lap is saved automatically. Click a lap to see it; click REF on another lap
                   to compare: speed, time delta, throttle/brake, steering and gear by distance, plus
                   a map showing where you gain or lose speed. Scroll to zoom, drag to pan.
@@ -32,6 +44,10 @@ THE FOUR TABS
                   brake bias (lock-ups), TC (wheelspin), ride height (bottoming).
                   Set your target pressure window for each car on the left.
   Raw data        Every value the game shares, live. Use it to check numbers against the HUD.
+
+LAP REPORT FROM THE COMMAND LINE
+  python lap_coach.py                     newest lap of the newest session
+  python lap_coach.py <session> --lap 3   a given lap  (--all for every lap, --json for raw data)
 
 OTHER LAUNCHERS
   "Probe (check data).bat"  Console readout of the key values. Use it to confirm the numbers

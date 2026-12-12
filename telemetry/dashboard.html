@@ -148,6 +148,34 @@ input[type=number]{background:#0a0e12;border:1px solid var(--line2);border-radiu
 .wheelgrid span{color:var(--mut)} .wheelgrid b{font:500 12.5px var(--mono);text-align:right}
 .note{font-size:12px;color:var(--dim);line-height:1.5}
 
+/* LAP REPORT */
+.rp{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;height:100%}
+.rphead{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+.rphead .big{font:700 34px/1 var(--hd)} .rphead .lbl{font:600 11px var(--hd);letter-spacing:1.5px;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+.verdict{margin-top:10px;font-size:15px;line-height:1.5}
+.cbars{display:grid;grid-template-columns:44px 1fr 64px;gap:5px 10px;align-items:center;font-size:12.5px}
+.cbars .nm{font:700 13px var(--hd);letter-spacing:1px;cursor:pointer}
+.cbars .trk{position:relative;height:16px;background:#0a0e12;border-radius:4px;cursor:pointer}
+.cbars .trk:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line2)}
+.cbars .trk i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.cbars .v{font-family:var(--mono);text-align:right}
+.cbars .sel .nm,.cbars .nm.sel{color:var(--cyan)}
+.tip{padding:10px 0;border-top:1px solid #161d25} .tip:first-of-type{border-top:0}
+.tip .c{font:700 13px var(--hd);letter-spacing:1px;color:var(--amb);margin-right:8px}
+.tip .more{color:var(--mut);font-size:12.5px;margin:4px 0 0 18px}
+.ctable td,.ctable th{text-align:right;white-space:nowrap} .ctable td:first-child,.ctable th:first-child{text-align:left}
+.ctable tr{cursor:pointer} .ctable tr.sel td{background:rgba(39,211,255,.08)}
+.ctable td.notes{text-align:left;white-space:normal;font-family:var(--bd);color:var(--mut);min-width:260px}
+.pos{color:var(--red)} .neg{color:var(--grn)}
+.lapitem{display:flex;justify-content:space-between;padding:7px 8px;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:12.5px}
+.lapitem:hover{background:#111820} .lapitem.on{background:rgba(39,211,255,.09);box-shadow:inset 3px 0 0 var(--cyan)}
+.toast{position:fixed;right:18px;bottom:18px;width:420px;z-index:50;background:linear-gradient(180deg,#121a22,#0c1117);border:1px solid var(--line2);
+  border-left:3px solid var(--cyan);border-radius:10px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:none}
+.toast.on{display:block}
+.toast h4{margin:0 0 6px;font:700 14px var(--hd);letter-spacing:1.5px;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.toast .x{margin-left:auto;cursor:pointer;color:var(--mut);font-size:16px}
+.toast .tl{font-size:12.5px;color:var(--mut);margin-top:4px}
+
 /* RAW */
 .raw{display:flex;flex-direction:column;gap:12px;height:100%}
 .rawbar{display:flex;gap:10px;align-items:center}
@@ -164,6 +192,7 @@ input[type=number]{background:#0a0e12;border:1px solid var(--line2);border-radiu
   <div class="logo">APEX<b>//</b>EVO<small>TELEMETRY</small></div>
   <nav>
     <button data-v="live" class="on">Live</button>
+    <button data-v="report">Lap report</button>
     <button data-v="laps">Laps</button>
     <button data-v="analysis">Setup analysis</button>
     <button data-v="raw">Raw data</button>
@@ -311,6 +340,26 @@ input[type=number]{background:#0a0e12;border:1px solid var(--line2);border-radiu
   </div>
 </section>
 
+<!-- ============ LAP REPORT ============ -->
+<section class="view" id="v-report">
+  <div class="rp">
+    <div class="ancol">
+      <div class="card">
+        <h3>Session</h3><select id="rpSess"></select>
+        <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="rpFollow" checked> Jump to each new lap as it's saved</label>
+      </div>
+      <div class="card" style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <h3>Laps <span class="r">compared to your best</span></h3>
+        <div class="scroll" id="rpLaps"></div>
+      </div>
+      <div class="card">
+        <h3>How it works</h3>
+        <div class="note">Each lap is cut into corners (braking point to the next braking point) and timed against your fastest valid lap with this car on this track, from any session. The report explains where the time went and turns patterns in the car's behaviour into setup changes. Change <b>one thing at a time</b> and drive 3 laps to judge it.</div>
+      </div>
+    </div>
+    <div class="ancol" id="rpOut"><div class="card empty">Pick a lap on the left. A report appears here after every lap you drive.</div></div>
+  </div>
+</section>
 <!-- ============ RAW ============ -->
 <section class="view" id="v-raw">
   <div class="raw">
@@ -329,6 +378,8 @@ input[type=number]{background:#0a0e12;border:1px solid var(--line2);border-radiu
   </div>
 </section>
 </main>
+<div class="toast" id="toast"><h4><span id="toastT">Lap report</span><span class="x" id="toastX">×</span></h4><div id="toastB"></div>
+  <div style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="toastOpen">Open full report</button></div></div>
 
 <script>
 'use strict';
@@ -370,7 +421,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   view = b.dataset.v; if (location.hash.slice(1)!==view) history.replaceState(null,'','#'+view);
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x===b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+view));
-  if (view==='laps' || view==='analysis') loadSessions();
+  if (view==='laps' || view==='analysis' || view==='report') loadSessions(true);
   if (view==='laps') requestAnimationFrame(drawChart);
 });
 
@@ -406,7 +457,7 @@ function onFrame(f){
   if (f.lap && f.status==='LIVE' && !f.pit && (f.x||f.z)) mapPts.set(Math.floor(f.lap.npos*1200), [f.x,f.z]);
   if (f.rec && (f.rec.saved!==lastSaved || f.rec.session!==lastSession)){
     const changed = lastSaved>=0; lastSaved=f.rec.saved; lastSession=f.rec.session;
-    if (changed) loadSessions(true);
+    if (changed) loadSessions(true).then(()=>onNewLap(lastSession));
   }
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -518,6 +569,7 @@ async function loadSessions(keepSel){
   const opts = SESS.map(s=>`<option value="${esc(s.id)}">${esc(s.started.replace('T',' ').slice(0,16))} · ${esc(s.car)} · ${esc(s.track)} (${s.laps.length})</option>`).join('') || '<option value="">No sessions yet</option>';
   const prev = curSess && curSess.id;
   $('sessSel').innerHTML = opts; $('anSess').innerHTML = opts;
+  const rpPrev = rpSid; $('rpSess').innerHTML = opts;
   // Keep the current choice, but jump to the live session once it has laps (if you were looking at it or at nothing).
   const live = lastSession && SESS.find(s=>s.id===lastSession && s.laps.length);
   const prevS = prev && SESS.find(s=>s.id===prev);
@@ -527,6 +579,7 @@ async function loadSessions(keepSel){
   else pick = (SESS.find(s=>s.laps.length) || SESS[0] || {}).id;
   $('sessSel').value = pick||''; $('anSess').value = pick||'';
   selectSession(pick, pick===prev);
+  rpSid = (rpPrev && SESS.find(s=>s.id===rpPrev)) ? rpPrev : pick; $('rpSess').value = rpSid||''; renderRpLaps();
 }
 $('sessSel').onchange = e => { $('anSess').value=e.target.value; selectSession(e.target.value); };
 $('anSess').onchange = e => { $('sessSel').value=e.target.value; selectSession(e.target.value); };
@@ -796,6 +849,109 @@ function renderAnalysis(){
       <span>Full throttle</span><b>${Math.round(A.fullGas*100)} %</b><span>On the brakes</span><b>${Math.round(A.braking*100)} %</b><span>Top speed</span><b>${A.vmax.toFixed(0)} km/h</b></div>
     <div class="note" style="margin-top:8px">${A.sd!=null && A.sd>800 ? 'Lap times vary by more than 0.8 s. Setup changes are hard to judge until your laps are more consistent.' : 'Consistent laps make setup changes easy to measure.'}</div></div>`;
 }
+
+/* ---------------- lap report ---------------- */
+let rpSid = null, rpN = null, rpRep = null, rpSel = null, toastTimer = null;
+const repCache = new Map();
+$('rpSess').onchange = e => { rpSid = e.target.value; rpN = null; renderRpLaps(); };
+$('rpFollow').checked = SET.follow !== false;
+$('rpFollow').onchange = e => { SET.follow = e.target.checked; saveSet(); };
+function rpSession(){ return SESS.find(s=>s.id===rpSid) || null; }
+function renderRpLaps(){
+  const s = rpSession(), box = $('rpLaps');
+  if (!s || !s.laps.length){ box.innerHTML = '<div class="empty">No laps yet</div>'; return; }
+  if (rpN==null || !s.laps.some(l=>l.n===rpN)){ const c = s.laps.filter(l=>l.complete); rpN = (c[c.length-1]||s.laps[s.laps.length-1]).n; }
+  const b = bestLap(s);
+  box.innerHTML = s.laps.slice().reverse().map(l=>{
+    const tag = !l.complete?'<span class="badge grey">out</span>':!l.valid?'<span class="badge bad">inv</span>':(b&&l.n===b.n?'<span class="badge">best</span>':'');
+    return `<div class="lapitem${l.n===rpN?' on':''}" data-n="${l.n}"><span>Lap ${l.n} ${tag}</span><span>${fmtLap(l.timeMs)}</span></div>`;
+  }).join('');
+  if (view==='report') loadReport();
+}
+$('rpLaps').onclick = e => { const it=e.target.closest('.lapitem'); if (!it) return; rpN=+it.dataset.n; rpSel=null; renderRpLaps(); };
+function repURL(sid, n){ const q = ['psiLo','psiHi','spLo','spHi','tLo','tHi'].map(k=>k+'='+SET[k]).join('&'); return `/api/report?s=${encodeURIComponent(sid)}&n=${n}&${q}`; }
+async function fetchReport(sid, n){
+  const k = sid+'#'+n+'#'+repURL(sid,n); if (repCache.has(k)) return repCache.get(k);
+  const r = await getJSON(repURL(sid, n)); repCache.set(k, r); return r;
+}
+async function loadReport(){
+  if (!rpSid || rpN==null) return;
+  const sid=rpSid, n=rpN;
+  try { const r = await fetchReport(sid, n); if (sid===rpSid && n===rpN){ rpRep=r; renderReport(); } }
+  catch(e){ $('rpOut').innerHTML = `<div class="card empty">Couldn't load the report (${esc(e.message)}).</div>`; }
+}
+const sgn = (x,dp=2) => (x>=0?'+':'−')+Math.abs(x).toFixed(dp);
+const dcls = x => x>0.02?'pos':x<-0.02?'neg':'';
+function renderReport(){
+  const R = rpRep, box = $('rpOut');
+  if (!R) return;
+  if (R.error){ box.innerHTML = `<div class="card"><h3>Lap ${R.lap}</h3><div class="verdict">${esc(R.error)}</div></div>`; return; }
+  const ref = R.ref, d = R.deltaMs/1000;
+  const maxAbs = Math.max(0.3, ...R.corners.filter(c=>!c.incident).map(c=>Math.abs(c.delta)));
+  const bars = R.corners.map(c=>{
+    const k = Math.max(-1, Math.min(1, c.delta/maxAbs)), w = Math.abs(k)*50, left = k>0?50:50-w;
+    const col = c.incident ? C.vio : c.delta>0 ? C.red : C.grn;
+    return `<span class="nm${c.id===rpSel?' sel':''}" data-c="${c.id}">${c.id}</span><div class="trk" data-c="${c.id}" title="${c.type} corner at ${c.apex} m"><i style="left:${left}%;width:${w}%;background:${col}"></i></div><span class="v ${dcls(c.delta)}">${sgn(c.delta)}</span>`;
+  }).join('');
+  const tips = R.driving.length ? R.driving.map(t=>`<div class="tip"><span class="c">${t.corner} ${sgn(t.loss)} s</span>${esc(t.text)}${t.more.map(m=>`<div class="more">• ${esc(m)}</div>`).join('')}</div>`).join('')
+    : '<div class="tip">No clear driving losses against your reference. Nice lap.</div>';
+  const setup = recHTML(R.setup.map(s=>rec(s.level, esc(s.text), esc(s.why))));
+  const sel = rpSel && R.corners.find(c=>c.id===rpSel);
+  const fmtM = v => v==null?'–':v;
+  const rows = R.corners.map(c=>{ const L=c.lap, F=c.ref; const notes=[...c.driving, ...c.car];
+    return `<tr data-c="${c.id}" class="${c.id===rpSel?'sel':''}"><td><b>${c.id}</b> <span class="dim">${c.type}</span></td><td>${c.apex} m</td>
+      <td class="${dcls(c.delta)}">${sgn(c.delta)}</td><td class="${dcls(c.entry)}">${sgn(c.entry)}</td><td class="${dcls(c.exit)}">${sgn(c.exit)}</td>
+      <td>${Math.round(L.vmin)} / ${Math.round(F.vmin)}</td><td>${fmtM(L.brake_d)} / ${fmtM(F.brake_d)}</td><td>${fmtM(L.full_d)} / ${fmtM(F.full_d)}</td>
+      <td>${Math.round(L.exit_speed)} / ${Math.round(F.exit_speed)}</td>
+      <td class="notes">${notes.length?notes.map(esc).join('<br>'):'<span class="dim">–</span>'}</td></tr>`; }).join('');
+  box.innerHTML = `
+  <div class="card"><div class="rphead">
+      <div><div class="lbl">Lap ${R.lap}${R.valid?'':' · invalid'}</div><div class="big mono">${fmtLap(R.timeMs)}</div></div>
+      <div><div class="lbl">Reference · lap ${ref.lap}${ref.sameSession?'':' (earlier session)'}</div><div class="big mono" style="color:var(--vio)">${fmtLap(ref.timeMs)}</div></div>
+      <div><div class="lbl">Delta</div><div class="big mono ${dcls(d)}">${sgn(d,3)}</div></div>
+      ${R.optimal?`<div><div class="lbl">Optimal lap (best corners)</div><div class="big mono" style="color:var(--amb)">${fmtLap(R.optimal.timeMs)}</div></div>`:''}
+    </div><div class="verdict">${esc(R.verdict)}</div></div>
+  <div class="angrid">
+    <div class="card"><h3>Where the time went <span class="r">per corner, vs reference</span></h3><div class="cbars" id="rpBars">${bars}</div>
+      <div class="note" style="margin-top:8px"><span style="color:var(--red)">Red</span> = time lost, <span style="color:var(--grn)">green</span> = gained${R.corners.some(c=>c.incident)?', <span style="color:var(--vio)">violet</span> = incident (off scale)':''}. Click a corner for detail.</div></div>
+    <div class="card"><h3>Driving: where to find time</h3>${tips}</div>
+    <div class="card" style="grid-column:1/-1"><h3>Setup suggestions <span class="r">change one thing at a time</span></h3>${setup||'<div class="rec"><span class="tag lo">Info</span><div class="what">Nothing to change</div></div>'}</div>
+    ${sel?`<div class="card" style="grid-column:1/-1"><h3>${sel.id} detail <span class="r">${sel.type} corner · ${sel.from}–${sel.to} m</span></h3>${cornerDetail(sel)}</div>`:''}
+    <div class="card" style="grid-column:1/-1"><h3>All corners <span class="r">lap / reference</span></h3><div class="scroll"><table class="ctable">
+      <thead><tr><th>Corner</th><th>Apex</th><th>Delta</th><th>Entry</th><th>Exit</th><th>Min km/h</th><th>Brake @ m</th><th>Full thr @ m</th><th>Exit km/h</th><th>Notes</th></tr></thead><tbody id="rpRows">${rows}</tbody></table></div></div>
+  </div>`;
+  const pick = e => { const t=e.target.closest('[data-c]'); if (!t) return; rpSel = rpSel===t.dataset.c?null:t.dataset.c; renderReport(); };
+  $('rpBars').onclick = pick; $('rpRows').onclick = pick;
+}
+function cornerDetail(c){
+  const L=c.lap, F=c.ref, row=(lab,a,b,u='',better)=>{ const cl = (a==null||b==null||better==null)?'':(better(a,b)?'neg':(a===b?'':'pos'));
+    return `<span>${lab}</span><b class="${cl}">${a??'–'}${a!=null?u:''}</b><b style="color:var(--vio)">${b??'–'}${b!=null?u:''}</b>`; };
+  const hi=(a,b)=>a>=b, lo=(a,b)=>a<=b;
+  return `<div class="wheelgrid" style="grid-template-columns:auto 1fr 1fr;max-width:520px"><span></span><span class="h">This lap</span><span class="h">Reference</span>
+    ${row('Speed before braking',L.vmax_in,F.vmax_in,' km/h',hi)}${row('Brake point',L.brake_d,F.brake_d,' m',hi)}
+    ${row('Peak brake',L.brake_peak!=null?Math.round(L.brake_peak*100):null,F.brake_peak!=null?Math.round(F.brake_peak*100):null,' %',hi)}
+    ${row('Trail braking',L.trail_m,F.trail_m,' m',hi)}${row('Minimum speed',L.vmin,F.vmin,' km/h',hi)}${row('Gear at apex',L.gear,F.gear,'',null)}
+    ${row('Coasting',L.coast_m,F.coast_m,' m',lo)}${row('Throttle on',L.throttle_d,F.throttle_d,' m',lo)}${row('Full throttle',L.full_d,F.full_d,' m',lo)}
+    ${row('Exit speed (+150 m)',L.exit_speed,F.exit_speed,' km/h',hi)}${row('Peak lateral G',L.max_lat,F.max_lat,' g',hi)}
+    ${L.bal?row('Balance mid (F−R slip)',L.bal.mid,F.bal&&F.bal.mid,'°',null):''}
+  </div><div class="note" style="margin-top:8px">Time: entry ${sgn(c.entry)} s (braking point to apex), exit ${sgn(c.exit)} s (apex to the next braking point).</div>`;
+}
+async function onNewLap(sid){
+  const s = SESS.find(x=>x.id===sid); if (!s || !s.laps.length) return;
+  const l = s.laps[s.laps.length-1];
+  if (SET.follow !== false){ rpSid = sid; rpN = l.n; rpSel = null; $('rpSess').value = sid; renderRpLaps(); }
+  if (!l.complete) return;
+  let r; try { r = await fetchReport(sid, l.n); } catch(e){ return; }
+  if (r.error) return;
+  const top = r.driving.slice(0,2).map(t=>`<div class="tl"><b style="color:var(--amb)">${t.corner} ${sgn(t.loss)} s</b> ${esc(t.text)}</div>`).join('');
+  const st = r.setup.find(x=>x.level!=='lo');
+  $('toastT').textContent = `Lap ${r.lap} · ${fmtLap(r.timeMs)} · ${sgn(r.deltaMs/1000,3)}`;
+  $('toastB').innerHTML = `<div>${esc(r.verdict)}</div>${top}${st?`<div class="tl"><b style="color:var(--cyan)">Setup:</b> ${esc(st.text)}</div>`:''}`;
+  $('toastOpen').onclick = () => { rpSid=sid; rpN=r.lap; $('rpSess').value=sid; document.querySelector('nav button[data-v="report"]').click(); renderRpLaps(); hideToast(); };
+  $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 30000);
+}
+function hideToast(){ $('toast').classList.remove('on'); }
+$('toastX').onclick = hideToast;
 
 /* ---------------- raw ---------------- */
 let rawPaused=false, rawLast=null;

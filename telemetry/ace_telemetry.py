@@ -26,6 +26,9 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lap_coach  # noqa: E402  (corner-by-corner lap reports)
+
 VERSION = "1.0.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SESSIONS_DIR = os.path.join(HERE, "sessions")
@@ -559,7 +562,8 @@ def write_json(path, obj):
 
 
 class Lap:
-    CH = ("t", "d", "spd", "gas", "brk", "steer", "gear", "rpm", "lat", "lon", "x", "z", "tc", "abs", "rhF", "rhR")
+    CH = ("t", "d", "spd", "gas", "brk", "steer", "gear", "rpm", "lat", "lon", "x", "z", "tc", "abs", "rhF", "rhR",
+          "saF", "saR", "srF", "srR")   # axle slip angle (mean |front|, |rear|) and slip ratio (max |front|, |rear|)
 
     def __init__(self, complete, now):
         self.complete = complete
@@ -645,7 +649,11 @@ class Recorder:
                               ("gear", p.gear - 1), ("rpm", p.rpms), ("lat", round(p.accG[0], 2)),
                               ("lon", round(p.accG[2], 2)), ("x", round(x, 1)), ("z", round(z, 1)),
                               ("tc", p.tcinAction), ("abs", p.absInAction),
-                              ("rhF", round(mm(p.rideHeight[0]), 1)), ("rhR", round(mm(p.rideHeight[1]), 1))):
+                              ("rhF", round(mm(p.rideHeight[0]), 1)), ("rhR", round(mm(p.rideHeight[1]), 1)),
+                              ("saF", round((abs(p.slipAngle[0]) + abs(p.slipAngle[1])) / 2, 4)),
+                              ("saR", round((abs(p.slipAngle[2]) + abs(p.slipAngle[3])) / 2, 4)),
+                              ("srF", round(max(abs(p.slipRatio[0]), abs(p.slipRatio[1])), 3)),
+                              ("srR", round(max(abs(p.slipRatio[2]), abs(p.slipRatio[3])), 3))):
                 c[name].append(val)
 
     def _finalize(self, g):
@@ -832,6 +840,28 @@ def make_handler(engine, rec):
                         return self._send(404, b'{"error":"not found"}')
                     with open(f, "rb") as fh:
                         return self._send(200, fh.read())
+                if u.path == "/api/report":
+                    sid, n = q.get("s", ""), q.get("n", "")
+                    if not SAFE.match(sid) or not n.isdigit():
+                        return self._send(400, b'{"error":"bad request"}')
+                    if not os.path.isfile(os.path.join(SESSIONS_DIR, sid, f"lap_{int(n):03d}.json")):
+                        return self._send(404, b'{"error":"not found"}')
+                    st = {}
+                    for k in lap_coach.DEFAULTS:
+                        try:
+                            st[k] = float(q[k])
+                        except (KeyError, ValueError):
+                            pass
+                    ref = None
+                    rs, rn = q.get("rs", ""), q.get("rn", "")
+                    if rs and rn.isdigit() and SAFE.match(rs):
+                        ref = (rs, int(rn))
+                    try:
+                        with rec.lock:
+                            rep = lap_coach.build_report(sid, int(n), ref, st, SESSIONS_DIR)
+                    except Exception as ex:  # a damaged lap file should not take the server down
+                        rep = {"session": sid, "lap": int(n), "error": f"Could not analyse this lap: {ex}"}
+                    return self._send(200, json.dumps(rep).encode())
                 if u.path == "/api/raw":
                     p, g, s = engine.raw
                     body = {"physics": to_py(p) if p else None, "graphics": to_py(g) if g else None,
